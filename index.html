@@ -335,6 +335,18 @@
     .admin-row .a-until { font-size: 11px; color: var(--text-3); font-weight: 700; }
     .admin-row .a-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .admin-list { display: grid; gap: 10px; max-height: 55vh; overflow: auto; }
+    .vstats { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+    .vstats h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+    .vfunnel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .vfunnel div { background: var(--surface-2, rgba(127,127,127,.08)); border-radius: 10px; padding: 8px; text-align: center; }
+    .vfunnel b { display: block; font-size: 18px; font-weight: 800; }
+    .vfunnel small { font-size: 10.5px; color: var(--text-2); font-weight: 700; line-height: 1.2; display: block; }
+    .vfunnel em { font-style: normal; font-size: 10.5px; color: var(--text-3); display: block; line-height: 1.25; margin-top: 2px; }
+    .vtable { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .vtable th, .vtable td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+    .vtable th:first-child, .vtable td:first-child { text-align: left; }
+    .vtable th { font-size: 10.5px; color: var(--text-3); font-weight: 800; }
+    .vnote { font-size: 11px; color: var(--text-3); margin: 8px 0 0; }
 
     /* Saludo personalizado */
     .greet { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); }
@@ -1148,6 +1160,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <h3>Panel de administrador</h3>
         <button class="icon-btn sm js-close" type="button" aria-label="Cerrar"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
+      <div class="vstats" id="admin-visits"><p class="card-sub">Cargando visitas…</p></div>
       <p class="card-sub" style="margin-bottom:10px">Busca al usuario que te pagó y actívale el plan. Si ya tiene el mismo plan vigente, el tiempo se suma.</p>
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px">
         <input type="search" id="admin-search" class="input" placeholder="Buscar por correo o nombre">
@@ -1446,8 +1459,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       el.classList.remove('hidden');
     }
 
-    // Enlace de anuncios: ?registro (o ?signup) abre directo la pestaña "Crear cuenta"
-    const REG_LINK = /[?&](registro|signup)(=|&|$)/i.test(location.search);
+    // Enlace de anuncios: ?registro, ?signup o cualquier ?utm_source= (anuncios de Meta) abre directo la pestaña "Crear cuenta"
+    const REG_LINK = /[?&](registro|signup)(=|&|$)/i.test(location.search) || /[?&]utm_source=/i.test(location.search);
 
     function switchTab(mode) {
       $('#tab-login').classList.toggle('active', mode === 'login');
@@ -1455,6 +1468,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#form-login').classList.toggle('hidden', mode !== 'login');
       $('#form-register').classList.toggle('hidden', mode !== 'register');
       showAuthError('');
+      if (mode === 'register') track('verCrear');
     }
 
     // ================= NUBE (FIREBASE) =================
@@ -1487,6 +1501,28 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         console.warn('Firebase no disponible', e);
         cloud.loadError = true;
         return false;
+      }
+    }
+
+    // ================= CONTADOR DE VISITAS =================
+    // Cuenta por día (stats/AAAA-MM-DD): visitas, desde anuncio, vieron "Crear cuenta",
+    // intentaron registrarse, cuentas creadas y usuarios activos. Cada evento cuenta 1 vez por visita.
+    const STAT_KEYS = ['visitas', 'anuncio', 'verCrear', 'intento', 'cuenta', 'activos'];
+    const statQueue = [];
+    function statDay() { const d = new Date(), o = d.getTimezoneOffset() * 60000; return new Date(d - o).toISOString().slice(0, 10); }
+    function noTrack() { try { return localStorage.getItem('dl_finanzas_notrack') === '1'; } catch (e) { return false; } }
+    function track(ev, perDay) {
+      if (!STAT_KEYS.includes(ev) || noTrack()) return;
+      const key = 'dlf_stat_' + ev + (perDay ? '_' + statDay() : '');
+      try { const store = perDay ? localStorage : sessionStorage; if (store.getItem(key)) return; store.setItem(key, '1'); } catch (e) {}
+      statQueue.push(ev); flushStats();
+    }
+    function flushStats() {
+      if (!cloud.db || !statQueue.length) return;
+      const ref = cloud.db.collection('stats').doc(statDay());
+      while (statQueue.length) {
+        const ev = statQueue.shift();
+        ref.set({ [ev]: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch((e) => console.warn('stat', e));
       }
     }
 
@@ -1655,9 +1691,12 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         userDoc().set(profile, { merge: true }).catch(cloudErr);
+        track('cuenta');
       }
       if (profile.email) userDoc().set({ updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
       state.session = { name: profile.name, email: profile.email || user.email, idNumber: profile.idNumber || '', uid: user.uid };
+      if (ADMIN_EMAILS.includes(String(state.session.email || '').toLowerCase())) { try { localStorage.setItem('dl_finanzas_notrack', '1'); } catch (e) {} }
+      else track('activos', true);
       state.limits = profile.limits || { ...DEFAULT_LIMITS };
       state.currency = CURRENCIES[profile.currency] ? profile.currency : 'COP';
       state.plan = profile.plan || 'free'; state.planUntil = profile.planUntil || null;
@@ -1733,6 +1772,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       if (!name || !email) return showAuthError('Completa tu nombre de usuario y correo.');
       if (pass.length < 6) return showAuthError('La contraseña debe tener al menos 6 caracteres.');
       if (!$('#reg-legal').checked) return showAuthError('Debes aceptar los términos y la política de privacidad.');
+      track('intento');
 
       if (cloud.enabled) {
         try {
@@ -1743,6 +1783,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
             legalVersion: LEGAL_VERSION, legalAcceptedAt: new Date().toISOString(),
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
+          track('cuenta');
           toast('¡Bienvenido, ' + name.split(' ')[0] + '!');
         } catch (e) { showAuthError(authErrorText(e)); }
         return;
@@ -2014,6 +2055,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#admin-list').innerHTML = '<p class="card-sub">Cargando usuarios…</p>';
       $('#admin-stats').textContent = '';
       openModal('modal-admin');
+      loadVisits();
       try {
         const snap = await cloud.db.collection('users').get();
         admin.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
@@ -2039,6 +2081,36 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         });
         toast('📊 Registro descargado: ' + name);
       } catch (e) { toast(e.message || 'No se pudo crear el Excel'); }
+    }
+    async function loadVisits() {
+      const box = $('#admin-visits');
+      box.innerHTML = '<p class="card-sub">Cargando visitas…</p>';
+      try {
+        const days = [];
+        for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000), o = d.getTimezoneOffset() * 60000; days.push(new Date(d - o).toISOString().slice(0, 10)); }
+        const snap = await cloud.db.collection('stats').where(firebase.firestore.FieldPath.documentId(), '>=', days[0]).get();
+        const byDay = {}; snap.docs.forEach((d) => { byDay[d.id] = d.data(); });
+        const tot = {}; STAT_KEYS.forEach((k) => { tot[k] = 0; });
+        days.forEach((d) => STAT_KEYS.forEach((k) => { tot[k] += Number((byDay[d] || {})[k]) || 0; }));
+        const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
+        const fmtD = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+        const rows = days.slice().reverse().filter((d) => byDay[d]).map((d) => { const r = byDay[d]; const n = (k) => Number(r[k]) || 0;
+          return '<tr><td>' + esc(fmtD(d)) + '</td><td>' + n('visitas') + '</td><td>' + n('anuncio') + '</td><td>' + n('verCrear') + '</td><td>' + n('intento') + '</td><td><b>' + n('cuenta') + '</b></td><td>' + n('activos') + '</td></tr>'; }).join('');
+        box.innerHTML = '<h4>📈 Visitas · últimos 14 días</h4>' +
+          '<div class="vfunnel">' +
+            '<div><b>' + tot.visitas + '</b><small>Abrieron la app</small><em>' + tot.anuncio + ' desde anuncios</em></div>' +
+            '<div><b>' + tot.verCrear + '</b><small>Vieron "Crear cuenta"</small><em>' + pct(tot.verCrear, tot.visitas) + ' de las visitas</em></div>' +
+            '<div><b>' + tot.intento + '</b><small>Tocaron "Crear cuenta"</small><em>' + pct(tot.intento, tot.visitas) + ' de las visitas</em></div>' +
+            '<div><b>' + tot.cuenta + '</b><small>Cuentas creadas</small><em>' + pct(tot.cuenta, tot.visitas) + ' de las visitas</em></div>' +
+            '<div><b>' + tot.activos + '</b><small>Usuarios activos</small><em>suma de días</em></div>' +
+            '<div><b>' + pct(tot.cuenta, tot.intento) + '</b><small>Registro exitoso</small><em>de quienes lo intentaron</em></div>' +
+          '</div>' +
+          (rows ? '<table class="vtable"><thead><tr><th>Día</th><th>Visitas</th><th>Anuncio</th><th>Vieron</th><th>Tocaron</th><th>Cuentas</th><th>Activos</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="card-sub" style="margin:0">Aún no hay visitas registradas. Empiezan a contarse desde hoy.</p>') +
+          '<p class="vnote">Tus propias visitas como administrador no se cuentan.</p>';
+      } catch (e) {
+        console.warn(e);
+        box.innerHTML = '<p class="card-sub" style="color:var(--danger)">No se pudieron cargar las visitas. Publica las reglas nuevas de Firestore (colección "stats").</p>';
+      }
     }
     function effPlan(u) { return (u.plan === 'pro' || u.plan === 'premium') && (!u.planUntil || new Date(u.planUntil) >= new Date()) ? u.plan : 'free'; }
     function renderAdmin() {
@@ -2995,6 +3067,9 @@ async function excelPro(o){
       markStandalone();
       bind();
       const hasCloud = await initCloud();
+      track('visitas');
+      if (/[?&](utm_source|registro|signup|fbclid)/i.test(location.search)) track('anuncio');
+      flushStats();
       if (hasCloud) {
         cloud.auth.getRedirectResult().catch((e) => { const m = authErrorText(e); if (m) showAuthError(m); });
         cloud.auth.onAuthStateChanged(onCloudUser);
