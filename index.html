@@ -316,10 +316,22 @@
     .pais-sel select { font: inherit; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-1, inherit); max-width: 100%; }
     body.pais-ext #modal-plans .p-btns.p-cop, body.pais-ext #modal-plans .p-cop-only { display: none !important; }
     body:not(.pais-ext) #modal-plans .p-intl { display: none !important; }
+    .code-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .code-form .btn { grid-column: 1 / -1; }
+    .code-result { margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(16,185,129,.1); border: 1px dashed rgba(16,185,129,.6); text-align: center; }
+    .code-result .code-big { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 24px; font-weight: 800; letter-spacing: 2px; margin: 4px 0 8px; }
+    .code-result .p-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .code-list { margin-top: 10px; display: grid; gap: 6px; max-height: 200px; overflow: auto; }
+    .code-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 7px 9px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,.08)); }
+    .code-item code { font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+    .code-item small { color: var(--text-3); text-align: right; }
+    .code-item .ok { color: #10b981; font-weight: 800; }
+    .redeem-input { text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
     .pay-co { display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px;
       background: rgba(16,185,129,.09); border: 1px solid rgba(16,185,129,.35); font-size: 13px; line-height: 1.45; color: var(--text-2); }
     .pay-co > b { color: var(--text); font-size: 14px; }
     .pay-co span b { color: var(--text); }
+    .pay-co-link { margin-top: 6px; align-self: flex-start; border: 0; background: none; padding: 0; color: #059669; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
     .plan .p-intl { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 8px; }
     .plan .p-intl small { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-3); margin-bottom: 6px; }
     .plan .p-intl .btn { font-size: 12px; }
@@ -746,6 +758,10 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 16l-2-9 5 4 4-7 4 7 5-4-2 9zM5 20h14"/></svg>
                 <span id="btn-plans-text">Mejorar mi plan</span>
               </button>
+              <button type="button" id="btn-redeem" class="hidden">
+                <span style="font-size:15px;width:16px;text-align:center">🎟️</span>
+                Activar membresía
+              </button>
               <button type="button" id="btn-admin" class="hidden">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
                 Panel de administrador
@@ -1109,7 +1125,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       </label>
       <div class="pay-co p-cop-only">
         <b>💳 ¿Cómo pagas desde Colombia?</b>
-        <span>Por <b>Nequi</b> o <b>llave Bre-B</b> (desde cualquier banco). Toca el plan que quieres, nos escribes por WhatsApp, te enviamos los datos de pago y apenas nos mandas el comprobante te lo activamos en minutos.</span>
+        <span>Por <b>Nequi</b> o <b>llave Bre-B</b> (desde cualquier banco). Toca el plan que quieres, nos escribes por WhatsApp, te enviamos los datos de pago y apenas nos mandas el comprobante te enviamos tu <b>código de activación</b>.</span>
+        <button type="button" class="pay-co-link" id="btn-redeem2">🎟️ ¿Ya tienes tu código? Activar membresía ›</button>
       </div>
       <p class="card-sub" id="plans-reason" style="margin-bottom:12px;display:none"></p>
       <div class="plans">
@@ -1191,6 +1208,17 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <button class="icon-btn sm js-close" type="button" aria-label="Cerrar"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="vstats" id="admin-visits"><p class="card-sub">Cargando visitas…</p></div>
+      <div class="vstats codes-box">
+        <h4>🎟️ Códigos de membresía</h4>
+        <p class="card-sub" style="margin:0 0 10px">Cuando el cliente te pague, genera un código y envíaselo por WhatsApp. Él lo escribe en <b>Menú → Activar membresía</b> y su plan se activa solo.</p>
+        <div class="code-form">
+          <select id="code-plan" class="input"><option value="pro">Pro</option><option value="premium">Premium</option></select>
+          <select id="code-months" class="input"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option><option value="14">Anual · 14 meses</option></select>
+          <button type="button" class="btn btn-primary" id="btn-code-gen">Generar código</button>
+        </div>
+        <div id="code-result" class="code-result hidden"></div>
+        <div id="code-list" class="code-list"></div>
+      </div>
       <p class="card-sub" style="margin-bottom:10px">Busca al usuario que te pagó y actívale el plan. Si ya tiene el mismo plan vigente, el tiempo se suma.</p>
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px">
         <input type="search" id="admin-search" class="input" placeholder="Buscar por correo o nombre">
@@ -1200,6 +1228,23 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><p class="card-sub" id="admin-stats" style="margin:0"></p><button type="button" class="btn btn-sm btn-ghost" id="btn-users-xls">📊 Excel</button></div>
       <div class="admin-list" id="admin-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ACTIVAR MEMBRESÍA ================= -->
+  <div id="modal-redeem" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet sm">
+      <div class="sheet-head">
+        <h3>🎟️ Activar membresía</h3>
+        <button class="icon-btn sm js-close" type="button" aria-label="Cerrar"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p class="card-sub" style="margin:0 0 12px">Escribe el código que te enviamos por WhatsApp después de tu pago.</p>
+      <form id="form-redeem" novalidate>
+        <input type="text" id="redeem-code" class="input redeem-input" placeholder="XXXXX-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+        <p class="auth-error hidden" id="redeem-error" style="margin-top:10px"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Activar mi plan</button>
+      </form>
+      <p class="card-sub" style="margin:12px 0 0;font-size:12px">¿Aún no tienes código? Toca <b>Mejorar mi plan</b>, elige tu plan y te lo enviamos apenas pagues.</p>
     </div>
   </div>
 
@@ -1730,13 +1775,13 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       else track('activos', true);
       state.limits = profile.limits || { ...DEFAULT_LIMITS };
       state.currency = CURRENCIES[profile.currency] ? profile.currency : 'COP';
-      state.plan = profile.plan || 'free'; state.planUntil = profile.planUntil || null;
+      state.plan = profile.plan || 'free'; state.planUntil = untilOf(profile);
       state.transactions = [];
       showApp();
 
       cloud.unsubUser = userDoc().onSnapshot((d) => {
         const p = d.data() || {};
-        state.plan = p.plan || 'free'; state.planUntil = p.planUntil || null;
+        state.plan = p.plan || 'free'; state.planUntil = untilOf(p);
         applySyncMode();
         if (p.limits) state.limits = p.limits;
         if (p.currency && CURRENCIES[p.currency]) state.currency = p.currency;
@@ -2043,6 +2088,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#menu-plan-info').textContent = isAdmin() ? 'Administrador' : p === 'free' ? used + '/' + lim + ' este mes' : p === 'pro' ? used + '/' + lim + ' este mes' + (state.planUntil ? ' · vence ' + fmtDate(state.planUntil) : '') : (state.planUntil ? 'Vence ' + fmtDate(state.planUntil) : '');
       $('#btn-plans-text').textContent = p === 'premium' ? 'Ver planes' : 'Mejorar mi plan';
       $('#btn-admin').classList.toggle('hidden', !isAdmin() || !cloud.uid);
+      $('#btn-redeem').classList.toggle('hidden', isAdmin() || !(cloud.uid || state.demo));
       const free = p === 'free';
       const limited = p !== 'premium';
       $('#greet-usage').classList.toggle('hidden', !limited);
@@ -2138,9 +2184,11 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#admin-stats').textContent = '';
       openModal('modal-admin');
       loadVisits();
+      $('#code-result').classList.add('hidden');
+      loadCodes();
       try {
         const snap = await cloud.db.collection('users').get();
-        admin.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        admin.users = snap.docs.map((d) => { const x = { uid: d.id, ...d.data() }; x.planUntil = untilOf(x); return x; });
         renderAdmin();
       } catch (e) {
         console.warn(e);
@@ -2194,6 +2242,13 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         box.innerHTML = '<p class="card-sub" style="color:var(--danger)">No se pudieron cargar las visitas. Publica las reglas nuevas de Firestore (colección "stats").</p>';
       }
     }
+    // Fecha de vencimiento del plan: el campo con fecha real (planUntilTs) manda si existe
+    function untilOf(p) {
+      if (!p) return null;
+      const ts = p.planUntilTs;
+      if (ts && typeof ts.toDate === 'function') return ts.toDate().toISOString();
+      return p.planUntil || null;
+    }
     function effPlan(u) { return (u.plan === 'pro' || u.plan === 'premium') && (!u.planUntil || new Date(u.planUntil) >= new Date()) ? u.plan : 'free'; }
     function renderAdmin() {
       const q = $('#admin-search').value.trim().toLowerCase();
@@ -2223,20 +2278,104 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       let data;
       if (plan === 'free') {
         if (!(await confirmDialog('¿Pasar a Gratis?', (u.name || u.email) + ' perderá los beneficios de su plan.', 'Pasar a Gratis', true))) return;
-        data = { plan: 'free', planUntil: null };
+        data = { plan: 'free', planUntil: null, planUntilTs: null };
       } else {
         const now = new Date();
         const base = effPlan(u) === plan && u.planUntil && new Date(u.planUntil) > now ? new Date(u.planUntil) : now;
         base.setMonth(base.getMonth() + months);
         if (!(await confirmDialog('¿Activar ' + PLAN_INFO[plan].name + '?', (u.name || u.email) + ' · ' + months + (months === 1 ? ' mes' : ' meses') + '. Quedará activo hasta el ' + fmtDate(base.toISOString()) + '.', 'Activar'))) return;
-        data = { plan, planUntil: base.toISOString() };
+        data = { plan, planUntil: base.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(base) };
       }
       try {
         await cloud.db.collection('users').doc(uidv).update({ ...data, planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        Object.assign(u, data);
+        Object.assign(u, data, { planUntilTs: undefined });
         renderAdmin();
         toast(plan === 'free' ? 'Usuario pasado a Gratis' : 'Plan ' + PLAN_INFO[plan].name + ' activado');
       } catch (e) { console.warn(e); toast('No se pudo guardar. Revisa las reglas de Firestore.', 'error'); }
+    }
+
+    // ================= CÓDIGOS DE MEMBRESÍA =================
+    const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    function newCode() {
+      const r = new Uint32Array(11); crypto.getRandomValues(r);
+      const c = Array.from(r, (n) => CODE_ABC[n % CODE_ABC.length]).join('');
+      return c.slice(0, 5) + '-' + c.slice(5);
+    }
+    function cleanCode(v) {
+      const c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return c.length > 5 ? c.slice(0, 5) + '-' + c.slice(5, 11) : c;
+    }
+    const monthsTxt = (m) => m === 14 ? '14 meses (anual)' : m + (m === 1 ? ' mes' : ' meses');
+    function codeMessage(code, plan, months) {
+      const prem = plan === 'premium';
+      return '¡Listo! ✅ Recibí tu pago, muchas gracias 🙌\n\n' +
+        'Tu plan *' + PLAN_INFO[plan].name.toUpperCase() + '* de *DL FINANZAS* ya está listo 🎉 Este es tu código de activación:\n\n' +
+        '*' + code + '*\n\n' +
+        '👉 Abre la app, toca el menú (⋮) → *Activar membresía*, escribe el código y listo. Tu plan queda activo por ' + monthsTxt(months) + '.\n\n' +
+        'Ya puedes:\n☁️ Guardar tus datos en la nube y verlos en cualquier celular\n📊 Exportar tus movimientos a Excel\n💾 Hacer respaldos de tu información\n' +
+        (prem ? '📈 Ver la tendencia de 6 meses\n♾️ Registrar movimientos ilimitados\n⭐ Soporte prioritario\n' : '') +
+        '\nSi no ves el cambio, cierra y vuelve a abrir la app.\n\nGracias por confiar en nosotros 💚\n*DL COMPANY -TECHNOLOGY-*';
+    }
+    async function copyText(t, okMsg) {
+      try { await navigator.clipboard.writeText(t); toast(okMsg); }
+      catch (e) { window.prompt('Copia este texto:', t); }
+    }
+    async function genCode() {
+      if (!isAdmin() || !cloud.uid) return;
+      const plan = $('#code-plan').value, months = Number($('#code-months').value) || 1;
+      const code = newCode();
+      try {
+        await cloud.db.collection('codes').doc(code).set({ plan, months, used: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      } catch (e) { console.warn(e); toast('No se pudo crear el código. Publica las reglas nuevas de Firestore.', 'error'); return; }
+      const box = $('#code-result');
+      box.innerHTML = '<small>' + esc(PLAN_INFO[plan].name) + ' · ' + esc(monthsTxt(months)) + '</small><div class="code-big">' + code + '</div>' +
+        '<div class="p-btns"><button type="button" class="btn btn-ghost btn-sm" id="code-copy">📋 Copiar código</button><button type="button" class="btn btn-primary btn-sm" id="code-msg">💬 Copiar mensaje</button></div>';
+      box.classList.remove('hidden');
+      $('#code-copy').onclick = () => copyText(code, 'Código copiado');
+      $('#code-msg').onclick = () => copyText(codeMessage(code, plan, months), 'Mensaje copiado: pégalo en WhatsApp');
+      loadCodes();
+    }
+    async function loadCodes() {
+      const el = $('#code-list');
+      try {
+        const snap = await cloud.db.collection('codes').orderBy('createdAt', 'desc').limit(15).get();
+        el.innerHTML = snap.docs.map((d) => { const c = d.data();
+          return '<div class="code-item"><div><code>' + esc(d.id) + '</code><br><small style="text-align:left">' + esc(PLAN_INFO[c.plan] ? PLAN_INFO[c.plan].name : c.plan) + ' · ' + esc(monthsTxt(c.months)) + '</small></div>' +
+            '<small>' + (c.used ? '<span class="ok">✓ Usado</span><br>' + esc(c.usedEmail || '') : 'Sin usar<br>' + esc(fechaHoraF(c.createdAt))) + '</small></div>'; }).join('');
+      } catch (e) { console.warn(e); el.innerHTML = ''; }
+    }
+    function openRedeem() {
+      $('#menu').classList.add('hidden');
+      if (state.demo) { toast('Crea tu cuenta gratis primero para activar tu membresía'); exitDemo('register'); return; }
+      if (!cloud.uid) { toast('Inicia sesión para activar tu membresía', 'error'); return; }
+      $('#redeem-code').value = '';
+      $('#redeem-error').classList.add('hidden');
+      openModal('modal-redeem');
+      setTimeout(() => $('#redeem-code').focus(), 60);
+    }
+    async function redeemCode() {
+      const err = (m) => { const el = $('#redeem-error'); el.textContent = m; el.classList.remove('hidden'); };
+      const code = cleanCode($('#redeem-code').value);
+      if (!/^[A-Z0-9]{5}-[A-Z0-9]{6}$/.test(code)) return err('Escribe el código completo, así: XXXXX-XXXXXX');
+      if (!cloud.uid) return err('Inicia sesión para activar tu membresía.');
+      const ref = cloud.db.collection('codes').doc(code);
+      let c;
+      try { const d = await ref.get({ source: 'server' }); if (!d.exists) return err('Ese código no existe. Revisa que esté bien escrito.'); c = d.data(); }
+      catch (x) { console.warn(x); return err('No pudimos verificar el código. Revisa tu conexión e intenta otra vez.'); }
+      if (c.used) return err('Este código ya fue usado. Si crees que es un error, escríbenos por WhatsApp.');
+      const months = Number(c.months) || 1;
+      const now = new Date();
+      const base = currentPlan() === c.plan && state.planUntil && new Date(state.planUntil) > now ? new Date(state.planUntil) : new Date(now);
+      base.setMonth(base.getMonth() + months);
+      const batch = cloud.db.batch();
+      batch.update(ref, { used: true, usedBy: cloud.uid, usedEmail: (state.session && state.session.email) || '', usedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      batch.update(userDoc(), { plan: c.plan, planUntil: base.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(base), planCode: code, planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      try { await batch.commit(); }
+      catch (x) { console.warn(x); return err('No se pudo activar el código. Puede que ya haya sido usado. Escríbenos por WhatsApp y te ayudamos.'); }
+      state.plan = c.plan; state.planUntil = base.toISOString();
+      closeModal('modal-redeem');
+      render();
+      toast('🎉 ¡Plan ' + PLAN_INFO[c.plan].name + ' activado hasta el ' + fmtDate(base.toISOString()) + '!');
     }
 
     // ================= PERFIL =================
@@ -3043,6 +3182,11 @@ async function excelPro(o){
       $('#form-login').addEventListener('submit', withBusy($('#form-login'), handleLogin));
       $('#form-register').addEventListener('submit', withBusy($('#form-register'), handleRegister));
       $('#btn-demo').onclick = () => { if (TOUR) endTour(); enterDemo(); };
+      $('#btn-redeem').onclick = openRedeem;
+      $('#btn-redeem2').onclick = () => { closeModal('modal-plans'); openRedeem(); };
+      $('#form-redeem').addEventListener('submit', withBusy($('#form-redeem'), redeemCode));
+      $('#redeem-code').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
+      $('#btn-code-gen').onclick = genCode;
       $('#btn-demo-signup').onclick = () => exitDemo('register');
       $('#btn-google').onclick = loginWithGoogle;
       $('#btn-forgot').onclick = forgotPassword;

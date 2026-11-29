@@ -26,7 +26,7 @@ service cloud.firestore {
 
     function validUser() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'email', 'idNumber', 'limits', 'currency', 'legalVersion', 'legalAcceptedAt', 'createdAt', 'updatedAt', 'customCategories', 'plan', 'planUntil', 'planUpdatedAt'])
+      return d.keys().hasOnly(['name', 'email', 'idNumber', 'limits', 'currency', 'legalVersion', 'legalAcceptedAt', 'createdAt', 'updatedAt', 'customCategories', 'plan', 'planUntil', 'planUntilTs', 'planCode', 'planUpdatedAt'])
         && (!('name' in d) || (d.name is string && d.name.size() <= 60))
         && (!('email' in d) || (d.email is string && d.email.size() <= 120))
         && (!('currency' in d) || (d.currency is string && d.currency.size() <= 5))
@@ -36,12 +36,12 @@ service cloud.firestore {
 
     // El usuario no puede activarse un plan pagado por su cuenta
     function planUntouched() {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan', 'planUntil', 'planUpdatedAt']);
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan', 'planUntil', 'planUntilTs', 'planCode', 'planUpdatedAt']);
     }
 
     function newUserIsFree() {
       let d = request.resource.data;
-      return (!('plan' in d) || d.plan == 'free') && !('planUntil' in d) && !('planUpdatedAt' in d);
+      return (!('plan' in d) || d.plan == 'free') && !('planUntil' in d) && !('planUntilTs' in d) && !('planCode' in d) && !('planUpdatedAt' in d);
     }
 
     // La sincronización en la nube es solo para los planes Pro y Premium
@@ -50,7 +50,39 @@ service cloud.firestore {
     }
 
     function adminOnlyChangesPlan() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'planUpdatedAt']);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'planUntilTs', 'planUpdatedAt']);
+    }
+
+    // Canje de código de membresía: el usuario se activa el plan que dice el código,
+    // solo si en la misma operación marca ese código (sin usar) como usado por él.
+    function redeemOk(uid) {
+      let d = request.resource.data;
+      let old = resource.data;
+      let codePath = /databases/$(database)/documents/codes/$(d.planCode);
+      let before = get(codePath).data;
+      let after = getAfter(codePath).data;
+      let oldTs = old.get('planUntilTs', null);
+      let base = (old.get('plan', 'free') == before.plan && oldTs is timestamp && oldTs > request.time) ? oldTs : request.time;
+      return d.diff(old).affectedKeys().hasOnly(['plan', 'planUntil', 'planUntilTs', 'planCode', 'planUpdatedAt'])
+        && before.used == false && after.used == true && after.usedBy == uid
+        && d.plan == before.plan
+        && d.planUntilTs is timestamp
+        && d.planUntilTs <= base + duration.value(before.months * 31, 'd');
+    }
+
+    // Códigos de membresía: solo el administrador los crea y los lista.
+    // Un usuario con sesión puede leer un código puntual (para canjearlo) y marcarlo como usado por él.
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.auth != null
+        && resource.data.used == false
+        && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedBy', 'usedEmail', 'usedAt'])
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.planCode == code
+      );
     }
 
     // Contador de visitas: cualquiera puede sumar +1 a un contador del día; solo el administrador lo lee.
@@ -73,7 +105,7 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
       allow create: if isOwner(uid) && validUser() && (newUserIsFree() || isAdmin());
       allow update: if validUser() && (
-        (isOwner(uid) && (planUntouched() || isAdmin()))
+        (isOwner(uid) && (planUntouched() || isAdmin() || redeemOk(uid)))
         || (isAdmin() && adminOnlyChangesPlan())
       );
 
