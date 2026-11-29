@@ -1109,7 +1109,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           </ul>
           <div class="p-annual"><div><b>📅 Pago anual</b><small>14 meses: pagas 12 y te regalamos 2</small></div><div style="text-align:right"><s>$240.000 COP</s><b>$120.000 COP</b><span class="usd" data-cop="120000"></span><small>$8.600 COP al mes</small></div></div>
           <div class="p-btns p-cop"><button type="button" class="btn btn-primary" data-choose="pro">Quiero mensual</button><button type="button" class="btn btn-primary" data-choose="pro" data-anual="1">Quiero anual</button></div>
-          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="pro">US$ 3,99 / mes</button><button type="button" class="btn btn-ghost" data-intl="pro" data-anual="1">US$ 41,99 / año</button></div></div>
+          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="pro">US$ 4 / mes</button><button type="button" class="btn btn-ghost" data-intl="pro" data-anual="1">US$ 42 / año</button></div></div>
         </div>
         <div class="plan premium" data-plan="premium">
           <span class="ribbon">Todo incluido</span>
@@ -1130,7 +1130,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           </ul>
           <div class="p-annual"><div><b>📅 Pago anual</b><small>14 meses: pagas 12 y te regalamos 2</small></div><div style="text-align:right"><s>$480.000 COP</s><b>$240.000 COP</b><span class="usd" data-cop="240000"></span><small>$17.100 COP al mes</small></div></div>
           <div class="p-btns p-cop"><button type="button" class="btn btn-gold" data-choose="premium">Quiero mensual</button><button type="button" class="btn btn-gold" data-choose="premium" data-anual="1">Quiero anual</button></div>
-          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="premium">US$ 7,49 / mes</button><button type="button" class="btn btn-ghost" data-intl="premium" data-anual="1">US$ 82,99 / año</button></div></div>
+          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="premium">US$ 8 / mes</button><button type="button" class="btn btn-ghost" data-intl="premium" data-anual="1">US$ 83 / año</button></div></div>
         </div>
       </div>
       <p class="plans-note">Precios en pesos colombianos (COP). El precio en dólares (USD) se calcula cada día con el dólar del día, redondeado a número entero.<br><span id="plans-fx"></span><br><b>En Colombia:</b> pagas por WhatsApp (te enviamos los datos de pago) y activamos tu plan el mismo día. Sin renovación automática.<br><b>Otros países:</b> pagas con tarjeta débito o crédito en dólares en el pago seguro (los impuestos de tu país pueden sumarse al pagar). Usa el mismo correo de tu cuenta y activamos tu plan el mismo día.<br><b>Pago anual:</b> 14 meses por el precio de 12.</p>
@@ -1975,7 +1975,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // ---------- Pago internacional (tarjeta, en USD) ----------
     // Pega aquí los enlaces de pago de la pasarela cuando estén creados.
     // Si un enlace está vacío, el botón abre WhatsApp para coordinar el pago.
-    const INTL_PRICE = { pro: { mes: 'US$ 3,99 / mes', anual: 'US$ 41,99 por 14 meses' }, premium: { mes: 'US$ 7,49 / mes', anual: 'US$ 82,99 por 14 meses' } };
+    const INTL_PRICE = { pro: { mes: 'US$ 4 / mes', anual: 'US$ 42 por 14 meses' }, premium: { mes: 'US$ 8 / mes', anual: 'US$ 83 por 14 meses' } };
     const PAY_LINKS = { pro: { mes: '', anual: '' }, premium: { mes: '', anual: '' } };
     function paisPago() { const sel = $('#pais-pago'); return (sel && sel.value) || 'Colombia'; }
     function setPais(v) {
