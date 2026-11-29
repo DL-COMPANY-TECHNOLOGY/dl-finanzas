@@ -335,6 +335,17 @@
     .admin-row .a-until { font-size: 11px; color: var(--text-3); font-weight: 700; }
     .admin-row .a-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .admin-list { display: grid; gap: 10px; max-height: 55vh; overflow: auto; }
+    .demo-cta { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; margin: 4px 0 2px;
+      border-radius: 16px; border: 1.5px solid rgba(16,185,129,.55); background: linear-gradient(135deg, rgba(16,185,129,.16), rgba(16,185,129,.05));
+      color: var(--text); cursor: pointer; font: inherit; box-shadow: 0 8px 24px rgba(16,185,129,.18); }
+    .demo-cta .dc-ic { font-size: 26px; line-height: 1; }
+    .demo-cta b { display: block; font-size: 15.5px; font-weight: 800; }
+    .demo-cta small { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+    .demo-cta .dc-go { margin-left: auto; font-size: 26px; font-weight: 800; color: #10b981; }
+    .demo-or { margin: 14px 0 12px; }
+    .demo-bar { position: relative; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 14px; background: linear-gradient(90deg, #059669, #10b981); color: #fff; font-size: 12.5px; line-height: 1.3; }
+    .demo-bar button { flex-shrink: 0; border: 0; border-radius: 999px; padding: 8px 12px; background: #fff; color: #065f46; font: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .vstats { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
     .vstats h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
     .vfunnel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -614,6 +625,13 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <span class="lbadge">BY DL COMPANY -TECHNOLOGY-</span>
       </div>
 
+      <button type="button" class="demo-cta" id="btn-demo">
+        <span class="dc-ic">👀</span>
+        <span><b>Pruébala ya, sin registrarte</b><small>Mira cómo funciona con datos de ejemplo</small></span>
+        <span class="dc-go">›</span>
+      </button>
+      <div class="divider demo-or"><span>o crea tu cuenta gratis</span></div>
+
       <div class="tabs" role="tablist">
         <button id="tab-login" class="active" type="button" role="tab">Iniciar sesión</button>
         <button id="tab-register" type="button" role="tab">Crear cuenta</button>
@@ -682,6 +700,10 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
 
   <!-- ================= APLICACIÓN ================= -->
   <div id="app-screen" class="hidden">
+    <div id="demo-bar" class="demo-bar hidden">
+      <span>👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.</span>
+      <button type="button" id="btn-demo-signup">Crear mi cuenta gratis</button>
+    </div>
     <header class="header">
       <div class="header-inner">
         <div class="brand">
@@ -1395,6 +1417,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     }
 
     function save() {
+      if (state.demo) return; // en modo prueba nada se guarda
       writeJSON(userKey('tx'), state.transactions);
       writeJSON(userKey('limits'), state.limits);
       try { localStorage.setItem(userKey('currency'), state.currency); } catch (e) {}
@@ -1507,7 +1530,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // ================= CONTADOR DE VISITAS =================
     // Cuenta por día (stats/AAAA-MM-DD): visitas, desde anuncio, vieron "Crear cuenta",
     // intentaron registrarse, cuentas creadas y usuarios activos. Cada evento cuenta 1 vez por visita.
-    const STAT_KEYS = ['visitas', 'anuncio', 'verCrear', 'intento', 'cuenta', 'activos'];
+    const STAT_KEYS = ['visitas', 'anuncio', 'demo', 'verCrear', 'intento', 'cuenta', 'activos'];
     const statQueue = [];
     function statDay() { const d = new Date(), o = d.getTimezoneOffset() * 60000; return new Date(d - o).toISOString().slice(0, 10); }
     function noTrack() { try { return localStorage.getItem('dl_finanzas_notrack') === '1'; } catch (e) { return false; } }
@@ -1829,6 +1852,53 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       checkAuth();
     }
 
+    // ================= MODO PRUEBA (sin cuenta) =================
+    function demoData() {
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+      const day = (mo, d) => { const dt = new Date(y, m - mo, 1), last = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        const dd = mo === 0 ? Math.min(d, now.getDate()) : Math.min(d, last); return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dd); };
+      const base = [
+        ['ingreso', 'mensual', 'Sueldo', 3200000, 'Salario / Nómina', 1],
+        ['ingreso', 'factura', 'Trabajo extra', 450000, 'Honorarios / Comisiones', 15],
+        ['fijo', 'mensual', 'Arriendo', 1100000, 'Vivienda / Arriendo', 2],
+        ['fijo', 'mensual', 'Recibo de luz y agua', 185000, 'Servicios Públicos (Luz / Agua / Gas / Tel)', 5],
+        ['fijo', 'mensual', 'Internet', 95000, 'Internet / Telefonía Fija', 6],
+        ['variable', 'factura', 'Mercado del mes', 420000, 'Alimentación y Mercado', 3],
+        ['variable', 'factura', 'Transporte', 160000, 'Transporte / Gasolina', 8],
+        ['variable', 'factura', 'Salida a comer', 85000, 'Entretenimiento / Gustos', 12]
+      ];
+      const out = [];
+      [2, 1, 0].forEach((mo) => base.forEach((b, i) => {
+        if (mo === 0 && b[5] > Math.max(now.getDate(), 8)) return;
+        const k = mo === 0 ? 1 : (mo === 1 ? 0.93 + i * 0.01 : 0.88 + i * 0.015);
+        const amt = b[0] === 'ingreso' && i === 0 ? b[3] : Math.round(b[3] * k / 1000) * 1000;
+        out.push(normalizeTx({ id: 'demo' + mo + '_' + i, flow: b[0], frequency: b[1], concept: b[2], amount: amt, category: b[4], date: day(mo, b[5]) }));
+      }));
+      return out;
+    }
+    function enterDemo() {
+      state.demo = true;
+      state.session = { name: 'Invitado', email: 'Modo prueba · sin cuenta', idNumber: '', demo: true };
+      state.plan = 'free'; state.planUntil = null;
+      state.limits = { ...DEFAULT_LIMITS };
+      state.currency = 'COP';
+      state.transactions = demoData();
+      track('demo');
+      $('#demo-bar').classList.remove('hidden');
+      showApp();
+    }
+    function exitDemo(tab) {
+      state.demo = false;
+      state.session = null;
+      state.transactions = [];
+      $('#demo-bar').classList.add('hidden');
+      if (TOUR) endTour();
+      $$('.modal').forEach((m) => m.classList.add('hidden'));
+      showAuth();
+      switchTab(tab || 'register');
+      window.scrollTo(0, 0);
+    }
+
     function showApp() {
       $('#boot').classList.add('hidden');
       $('#auth-screen').classList.add('hidden');
@@ -1887,8 +1957,12 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#app-screen').classList.add('hidden');
       $('#auth-screen').classList.remove('hidden');
       $('#cloud-auth-extra').classList.toggle('hidden', !cloud.enabled);
+      // Dentro de Facebook, Instagram o WhatsApp Google bloquea su inicio de sesión: se oculta para no frustrar
+      const enApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+      $('#btn-google').classList.toggle('hidden', enApp);
+      $$('#cloud-auth-extra .divider, #cloud-auth-extra .auth-note').forEach((el) => el.classList.toggle('hidden', enApp));
       $('#auth-storage-note').innerHTML = cloud.enabled
-        ? 'Con los planes Pro y Premium tus datos se guardan cifrados en la nube y se sincronizan entre tus dispositivos.'
+        ? 'Crear tu cuenta es <b>gratis</b> y no pide tarjeta. Con los planes Pro y Premium tus datos también se guardan en la nube.'
         : 'Tus datos se guardan de forma privada en este dispositivo.<br>Descarga un respaldo desde el menú para no perderlos si cambias de equipo.';
       if (cloud.loadError) showAuthError('No se pudo conectar con el servidor. Revisa tu conexión a internet y recarga la página.');
       if (REG_LINK && !TOUR) switchTab('register');
@@ -2095,17 +2169,17 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
         const fmtD = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
         const rows = days.slice().reverse().filter((d) => byDay[d]).map((d) => { const r = byDay[d]; const n = (k) => Number(r[k]) || 0;
-          return '<tr><td>' + esc(fmtD(d)) + '</td><td>' + n('visitas') + '</td><td>' + n('anuncio') + '</td><td>' + n('verCrear') + '</td><td>' + n('intento') + '</td><td><b>' + n('cuenta') + '</b></td><td>' + n('activos') + '</td></tr>'; }).join('');
+          return '<tr><td>' + esc(fmtD(d)) + '</td><td>' + n('visitas') + '</td><td>' + n('anuncio') + '</td><td>' + n('demo') + '</td><td>' + n('verCrear') + '</td><td>' + n('intento') + '</td><td><b>' + n('cuenta') + '</b></td><td>' + n('activos') + '</td></tr>'; }).join('');
         box.innerHTML = '<h4>📈 Visitas · últimos 14 días</h4>' +
           '<div class="vfunnel">' +
             '<div><b>' + tot.visitas + '</b><small>Abrieron la app</small><em>' + tot.anuncio + ' desde anuncios</em></div>' +
+            '<div><b>' + tot.demo + '</b><small>Probaron sin cuenta</small><em>' + pct(tot.demo, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.verCrear + '</b><small>Vieron "Crear cuenta"</small><em>' + pct(tot.verCrear, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.intento + '</b><small>Tocaron "Crear cuenta"</small><em>' + pct(tot.intento, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.cuenta + '</b><small>Cuentas creadas</small><em>' + pct(tot.cuenta, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.activos + '</b><small>Usuarios activos</small><em>suma de días</em></div>' +
-            '<div><b>' + pct(tot.cuenta, tot.intento) + '</b><small>Registro exitoso</small><em>de quienes lo intentaron</em></div>' +
           '</div>' +
-          (rows ? '<table class="vtable"><thead><tr><th>Día</th><th>Visitas</th><th>Anuncio</th><th>Vieron</th><th>Tocaron</th><th>Cuentas</th><th>Activos</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="card-sub" style="margin:0">Aún no hay visitas registradas. Empiezan a contarse desde hoy.</p>') +
+          (rows ? '<table class="vtable"><thead><tr><th>Día</th><th>Visitas</th><th>Anuncio</th><th>Prueba</th><th>Vieron</th><th>Tocaron</th><th>Cuentas</th><th>Activos</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="card-sub" style="margin:0">Aún no hay visitas registradas. Empiezan a contarse desde hoy.</p>') +
           '<p class="vnote">Tus propias visitas como administrador no se cuentan.</p>';
       } catch (e) {
         console.warn(e);
@@ -2229,6 +2303,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     }
 
     async function logout() {
+      if (state.demo) { exitDemo('login'); return; }
       if (cloud.enabled) { await cloud.auth.signOut().catch(() => {}); return; }
       try { localStorage.removeItem(KEY_SESSION); } catch (e) {}
       state.session = null;
@@ -2555,7 +2630,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         toast('Movimiento actualizado');
       } else {
         state.transactions.unshift(data);
-        toast('Movimiento guardado');
+        toast(state.demo ? '¡Así de fácil! Crea tu cuenta gratis para guardar los tuyos' : 'Movimiento guardado');
       }
       if (ymOf(date) !== state.month) state.month = ymOf(date);
       persistTx(data);
@@ -2864,9 +2939,10 @@ async function excelPro(o){
         { el: '#tab-register', t: '✨ ¿Eres nuevo? Crea tu cuenta', p: 'Regístrate <b>gratis</b> con tu nombre de usuario, correo y una contraseña. Solo tarda un minuto.', tab: 'register' },
         { el: '#reg-legal', t: '✅ Acepta los términos', p: 'Para crear la cuenta marca la casilla de aceptación. Puedes leer los términos y la política de privacidad cuando quieras.', tab: 'register' }
       ];
-      if (cloud.enabled) st.push({ el: '#btn-google', t: 'Entra con Google', p: 'También puedes ingresar con un solo toque usando tu cuenta de <b>Google</b>.', tab: 'login' });
+      if (cloud.enabled && !$('#btn-google').classList.contains('hidden')) st.push({ el: '#btn-google', t: 'Entra con Google', p: 'También puedes ingresar con un solo toque usando tu cuenta de <b>Google</b>.', tab: 'login' });
       st.push({ el: '#btn-buy-help', t: '💬 ¿Problemas con un plan?', p: 'Si no puedes acceder a un plan o tienes problemas para comprarlo, escríbenos directo a soporte por WhatsApp.', fin: 'Entendido', tab: 'login' });
       if (REG_LINK) st.shift(); // quien llega del anuncio es nuevo: la guía empieza en "Crear cuenta"
+      st.unshift({ el: '#btn-demo', t: '👀 ¿Quieres verla primero?', p: 'Toca aquí y <b>prueba la app con datos de ejemplo</b>, sin registrarte. Cuando te guste, creas tu cuenta gratis.', tab: REG_LINK ? 'register' : 'login' });
       return st;
     }
 
@@ -2935,6 +3011,7 @@ async function excelPro(o){
     addEventListener('scroll', () => { if (TOUR) { const st = TOUR.steps[TOUR.i]; if (st && st.el) placeTip(document.querySelector(st.el)); } }, { passive: true });
 
     function maybeAppTour() {
+      if (state.demo) return;
       let seen = null; try { seen = localStorage.getItem(tourKey()); } catch (e) {}
       if (seen || TOUR) return;
       setTimeout(() => {
@@ -2957,6 +3034,8 @@ async function excelPro(o){
       $('#tab-register').onclick = () => switchTab('register');
       $('#form-login').addEventListener('submit', withBusy($('#form-login'), handleLogin));
       $('#form-register').addEventListener('submit', withBusy($('#form-register'), handleRegister));
+      $('#btn-demo').onclick = () => { if (TOUR) endTour(); enterDemo(); };
+      $('#btn-demo-signup').onclick = () => exitDemo('register');
       $('#btn-google').onclick = loginWithGoogle;
       $('#btn-forgot').onclick = forgotPassword;
       window.addEventListener('online', updateSyncStatus);
