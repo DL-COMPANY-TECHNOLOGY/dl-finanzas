@@ -312,6 +312,10 @@
     .plan li.no::before { content: '✕'; color: var(--text-3); }
     .plan .btn { margin-top: auto; }
     .btn-gold { background: linear-gradient(135deg, #f5c451, #f59e0b); color: #1c1204; font-weight: 800; }
+    .pais-sel { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; font-size: 13px; font-weight: 800; }
+    .pais-sel select { font: inherit; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-1, inherit); max-width: 100%; }
+    body.pais-ext #modal-plans .p-btns.p-cop, body.pais-ext #modal-plans .p-cop-only { display: none !important; }
+    body:not(.pais-ext) #modal-plans .p-intl { display: none !important; }
     .plan .p-intl { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 8px; }
     .plan .p-intl small { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-3); margin-bottom: 6px; }
     .plan .p-intl .btn { font-size: 12px; }
@@ -1033,6 +1037,38 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <div><b>Oferta de lanzamiento</b><span class="l-sub">Precio especial por ser de los primeros usuarios.</span></div>
         <span class="l-off">-50%</span>
       </div>
+      <label class="pais-sel" for="pais-pago">🌎 ¿Desde qué país pagas?
+        <select id="pais-pago">
+          <option value="Colombia">🇨🇴 Colombia (pago en pesos)</option>
+          <option value="Estados Unidos">🇺🇸 Estados Unidos</option>
+          <optgroup label="Centroamérica">
+            <option value="Guatemala">🇬🇹 Guatemala</option>
+            <option value="Belice">🇧🇿 Belice</option>
+            <option value="El Salvador">🇸🇻 El Salvador</option>
+            <option value="Honduras">🇭🇳 Honduras</option>
+            <option value="Nicaragua">🇳🇮 Nicaragua</option>
+            <option value="Costa Rica">🇨🇷 Costa Rica</option>
+            <option value="Panamá">🇵🇦 Panamá</option>
+          </optgroup>
+          <optgroup label="Norteamérica y Caribe">
+            <option value="México">🇲🇽 México</option>
+            <option value="República Dominicana">🇩🇴 República Dominicana</option>
+            <option value="Puerto Rico">🇵🇷 Puerto Rico</option>
+          </optgroup>
+          <optgroup label="Suramérica">
+            <option value="Venezuela">🇻🇪 Venezuela</option>
+            <option value="Ecuador">🇪🇨 Ecuador</option>
+            <option value="Perú">🇵🇪 Perú</option>
+            <option value="Bolivia">🇧🇴 Bolivia</option>
+            <option value="Chile">🇨🇱 Chile</option>
+            <option value="Argentina">🇦🇷 Argentina</option>
+            <option value="Paraguay">🇵🇾 Paraguay</option>
+            <option value="Uruguay">🇺🇾 Uruguay</option>
+            <option value="Brasil">🇧🇷 Brasil</option>
+          </optgroup>
+          <option value="Otro país">🌐 Otro país</option>
+        </select>
+      </label>
       <p class="card-sub" id="plans-reason" style="margin-bottom:12px;display:none"></p>
       <div class="plans">
         <div class="plan" data-plan="free">
@@ -1072,8 +1108,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
             <li class="no">Soporte prioritario</li>
           </ul>
           <div class="p-annual"><div><b>📅 Pago anual</b><small>14 meses: pagas 12 y te regalamos 2</small></div><div style="text-align:right"><s>$240.000 COP</s><b>$120.000 COP</b><span class="usd" data-cop="120000"></span><small>$8.600 COP al mes</small></div></div>
-          <div class="p-btns"><button type="button" class="btn btn-primary" data-choose="pro">Quiero mensual</button><button type="button" class="btn btn-primary" data-choose="pro" data-anual="1">Quiero anual</button></div>
-          <div class="p-intl"><small>🌎 ¿Estás fuera de Colombia? Paga con tarjeta</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="pro">US$ 3,99 / mes</button><button type="button" class="btn btn-ghost" data-intl="pro" data-anual="1">US$ 41,99 / año</button></div></div>
+          <div class="p-btns p-cop"><button type="button" class="btn btn-primary" data-choose="pro">Quiero mensual</button><button type="button" class="btn btn-primary" data-choose="pro" data-anual="1">Quiero anual</button></div>
+          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="pro">US$ 3,99 / mes</button><button type="button" class="btn btn-ghost" data-intl="pro" data-anual="1">US$ 41,99 / año</button></div></div>
         </div>
         <div class="plan premium" data-plan="premium">
           <span class="ribbon">Todo incluido</span>
@@ -1093,8 +1129,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
             <li>Acceso anticipado a nuevas funciones</li>
           </ul>
           <div class="p-annual"><div><b>📅 Pago anual</b><small>14 meses: pagas 12 y te regalamos 2</small></div><div style="text-align:right"><s>$480.000 COP</s><b>$240.000 COP</b><span class="usd" data-cop="240000"></span><small>$17.100 COP al mes</small></div></div>
-          <div class="p-btns"><button type="button" class="btn btn-gold" data-choose="premium">Quiero mensual</button><button type="button" class="btn btn-gold" data-choose="premium" data-anual="1">Quiero anual</button></div>
-          <div class="p-intl"><small>🌎 ¿Estás fuera de Colombia? Paga con tarjeta</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="premium">US$ 7,49 / mes</button><button type="button" class="btn btn-ghost" data-intl="premium" data-anual="1">US$ 82,99 / año</button></div></div>
+          <div class="p-btns p-cop"><button type="button" class="btn btn-gold" data-choose="premium">Quiero mensual</button><button type="button" class="btn btn-gold" data-choose="premium" data-anual="1">Quiero anual</button></div>
+          <div class="p-intl"><small class="intl-txt">💳 Paga con tarjeta en dólares</small><div class="p-btns"><button type="button" class="btn btn-ghost" data-intl="premium">US$ 7,49 / mes</button><button type="button" class="btn btn-ghost" data-intl="premium" data-anual="1">US$ 82,99 / año</button></div></div>
         </div>
       </div>
       <p class="plans-note">Precios en pesos colombianos (COP). El precio en dólares (USD) se calcula cada día con el dólar del día, redondeado a número entero.<br><span id="plans-fx"></span><br><b>En Colombia:</b> pagas por WhatsApp (te enviamos los datos de pago) y activamos tu plan el mismo día. Sin renovación automática.<br><b>Otros países:</b> pagas con tarjeta débito o crédito en dólares en el pago seguro (los impuestos de tu país pueden sumarse al pagar). Usa el mismo correo de tu cuenta y activamos tu plan el mismo día.<br><b>Pago anual:</b> 14 meses por el precio de 12.</p>
@@ -1929,7 +1965,9 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         else if (rank[k] < rank[p]) { b.textContent = 'Incluido en tu plan'; b.disabled = true; }
         else { b.disabled = false; b.textContent = k === 'free' ? 'Plan Gratis' : (b.dataset.anual ? 'Quiero anual' : 'Quiero mensual'); }
       });
-      $$('#modal-plans [data-intl]').forEach((b) => { const k = b.dataset.intl; b.closest('.p-intl').style.display = rank[k] <= rank[p] ? 'none' : ''; });
+      $$('#modal-plans [data-intl]').forEach((b) => { const k = b.dataset.intl; b.closest('.p-intl').style.visibility = rank[k] <= rank[p] ? 'hidden' : ''; });
+      const sel = $('#pais-pago'); let pais = 'Colombia'; try { pais = localStorage.getItem('dlf-pais') || 'Colombia'; } catch (_) {}
+      if (sel) { sel.value = pais; if (!sel.value) sel.value = 'Colombia'; setPais(sel.value); }
       openModal('modal-plans');
     }
 
@@ -1939,16 +1977,22 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // Si un enlace está vacío, el botón abre WhatsApp para coordinar el pago.
     const INTL_PRICE = { pro: { mes: 'US$ 3,99 / mes', anual: 'US$ 41,99 por 14 meses' }, premium: { mes: 'US$ 7,49 / mes', anual: 'US$ 82,99 por 14 meses' } };
     const PAY_LINKS = { pro: { mes: '', anual: '' }, premium: { mes: '', anual: '' } };
+    function paisPago() { const sel = $('#pais-pago'); return (sel && sel.value) || 'Colombia'; }
+    function setPais(v) {
+      document.body.classList.toggle('pais-ext', v !== 'Colombia');
+      try { localStorage.setItem('dlf-pais', v); } catch (_) {}
+      $$('#modal-plans .intl-txt').forEach((el) => { el.textContent = '💳 Paga con tarjeta en dólares' + (v !== 'Colombia' && v !== 'Otro país' ? ' desde ' + v : ''); });
+    }
     function payIntl(k, anual) {
       const s = state.session || {};
       const t = anual ? 'anual' : 'mes';
       const link = PAY_LINKS[k] && PAY_LINKS[k][t];
       if (link) {
-        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) : '');
+        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) + '&' : '') + 'metadata_pais=' + encodeURIComponent(paisPago());
         window.open(url, '_blank', 'noopener');
         return;
       }
-      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Estoy fuera de Colombia y quiero pagar con tarjeta el plan ' + PLAN_INFO[k].name.toUpperCase() + (anual ? ' ANUAL' : ' MENSUAL') + ': ' + INTL_PRICE[k][t] + '.\n\nMi país: \nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
+      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Estoy en ' + paisPago().toUpperCase() + ' y quiero pagar con tarjeta el plan ' + PLAN_INFO[k].name.toUpperCase() + (anual ? ' ANUAL' : ' MENSUAL') + ': ' + INTL_PRICE[k][t] + '.\n\nMi país: ' + paisPago() + '\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
       window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     }
 
@@ -2873,6 +2917,7 @@ async function excelPro(o){
       $('#btn-plans').onclick = () => openPlans();
       $('#greet-up').onclick = () => openPlans();
       $('#btn-admin').onclick = openAdmin;
+      $('#pais-pago').addEventListener('change', (e) => setPais(e.target.value));
       $('#modal-plans').addEventListener('click', (e) => { const b = e.target.closest('[data-choose]'); if (b && !b.disabled) choosePlan(b.dataset.choose, !!b.dataset.anual); const bi = e.target.closest('[data-intl]'); if (bi) payIntl(bi.dataset.intl, !!bi.dataset.anual); });
       document.addEventListener('click', (e) => { const b = e.target.closest('[data-upgrade]'); if (b) openPlans(); });
       $('#admin-search').addEventListener('input', renderAdmin);
