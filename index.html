@@ -1976,7 +1976,10 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // Pega aquí los enlaces de pago de la pasarela cuando estén creados.
     // Si un enlace está vacío, el botón abre WhatsApp para coordinar el pago.
     const INTL_PRICE = { pro: { mes: 'US$ 4 / mes', anual: 'US$ 42 por 14 meses' }, premium: { mes: 'US$ 8 / mes', anual: 'US$ 83 por 14 meses' } };
-    const PAY_LINKS = { pro: { mes: '', anual: '' }, premium: { mes: '', anual: '' } };
+    const PAY_LINKS = {
+      pro: { mes: 'https://checkout.dodopayments.com/buy/pdt_0Nt0jbUEFWKeePsKH48d3?quantity=1', anual: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lJ8xuuM8SPYPewhSB?quantity=1' },
+      premium: { mes: 'https://checkout.dodopayments.com/buy/pdt_0Nt0kciM69g38i5AeNI0h?quantity=1', anual: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lxMIdytpMQznyVFe6?quantity=1' }
+    };
     function paisPago() { const sel = $('#pais-pago'); return (sel && sel.value) || 'Colombia'; }
     function setPais(v) {
       document.body.classList.toggle('pais-ext', v !== 'Colombia');
@@ -1988,7 +1991,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       const t = anual ? 'anual' : 'mes';
       const link = PAY_LINKS[k] && PAY_LINKS[k][t];
       if (link) {
-        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) + '&' : '') + 'metadata_pais=' + encodeURIComponent(paisPago());
+        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) + '&' : '') + 'metadata_pais=' + encodeURIComponent(paisPago()) + '&metadata_plan=' + encodeURIComponent(k + '_' + t) + '&redirect_url=' + encodeURIComponent('https://dl-company-technology.github.io/dl-finanzas/');
         window.open(url, '_blank', 'noopener');
         return;
       }
