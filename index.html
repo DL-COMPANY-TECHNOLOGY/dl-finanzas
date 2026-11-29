@@ -316,6 +316,10 @@
     .pais-sel select { font: inherit; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-1, inherit); max-width: 100%; }
     body.pais-ext #modal-plans .p-btns.p-cop, body.pais-ext #modal-plans .p-cop-only { display: none !important; }
     body:not(.pais-ext) #modal-plans .p-intl { display: none !important; }
+    .pay-co { display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(16,185,129,.09); border: 1px solid rgba(16,185,129,.35); font-size: 13px; line-height: 1.45; color: var(--text-2); }
+    .pay-co > b { color: var(--text); font-size: 14px; }
+    .pay-co span b { color: var(--text); }
     .plan .p-intl { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 8px; }
     .plan .p-intl small { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-3); margin-bottom: 6px; }
     .plan .p-intl .btn { font-size: 12px; }
@@ -1103,6 +1107,10 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           <option value="Otro país">🌐 Otro país</option>
         </select>
       </label>
+      <div class="pay-co p-cop-only">
+        <b>💳 ¿Cómo pagas desde Colombia?</b>
+        <span>Por <b>Nequi</b> o <b>llave Bre-B</b> (desde cualquier banco). Toca el plan que quieres, nos escribes por WhatsApp, te enviamos los datos de pago y apenas nos mandas el comprobante te lo activamos en minutos.</span>
+      </div>
       <p class="card-sub" id="plans-reason" style="margin-bottom:12px;display:none"></p>
       <div class="plans">
         <div class="plan" data-plan="free">
