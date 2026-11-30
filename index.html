@@ -717,7 +717,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
   <!-- ================= APLICACIÓN ================= -->
   <div id="app-screen" class="hidden">
     <div id="demo-bar" class="demo-bar hidden">
-      <span>👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.</span>
+      <span id="demo-msg">👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.</span>
       <button type="button" id="btn-demo-signup">Crear mi cuenta gratis</button>
     </div>
     <header class="header">
@@ -1749,7 +1749,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     async function onCloudUser(user) {
       if (cloud.unsubTx) { cloud.unsubTx(); cloud.unsubTx = null; }
       if (cloud.unsubUser) { cloud.unsubUser(); cloud.unsubUser = null; }
-      if (!user) { cloud.uid = null; cloud.mode = null; state.session = null; showAuth(); return; }
+      if (!user) { cloud.uid = null; cloud.mode = null; if (state.demo) return; state.session = null; showAuth(); return; }
+      if (state.demo) { state.demo = false; state.transactions = []; $('#demo-bar').classList.add('hidden'); }
       cloud.uid = user.uid;
       cloud.mode = null;
       cloud.firstTxSnap = true;
@@ -1929,8 +1930,11 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       }));
       return out;
     }
-    function enterDemo() {
+    function enterDemo(fromAd) {
       state.demo = true;
+      $('#demo-msg').innerHTML = fromAd
+        ? '👋 <b>Así se ve DL FINANZAS</b> con datos de ejemplo. Toca y explora.'
+        : '👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.';
       state.session = { name: 'Invitado', email: 'Modo prueba · sin cuenta', idNumber: '', demo: true };
       state.plan = 'free'; state.planUntil = null;
       state.limits = { ...DEFAULT_LIMITS };
@@ -2006,6 +2010,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     function escapeGreet(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
     function showAuth() {
+      if (state.demo) return; // en modo prueba se queda en la app hasta que toque "Crear mi cuenta gratis"
       $('#boot').classList.add('hidden');
       $('#app-screen').classList.add('hidden');
       $('#auth-screen').classList.remove('hidden');
@@ -3297,6 +3302,8 @@ async function excelPro(o){
       applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
       markStandalone();
       bind();
+      // Quien llega de un anuncio entra DIRECTO a la app con datos de ejemplo (sin esperar la nube ni ver un formulario)
+      if (/[?&](utm_source|fbclid)/i.test(location.search)) { try { localStorage.setItem('dl_finanzas_tour_login', '1'); } catch (e) {} enterDemo(true); }
       const hasCloud = await initCloud();
       track('visitas');
       if (/[?&](utm_source|registro|signup|fbclid)/i.test(location.search)) track('anuncio');
