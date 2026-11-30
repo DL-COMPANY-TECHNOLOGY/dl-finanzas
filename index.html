@@ -668,9 +668,9 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       </form>
 
       <form id="form-register" class="hidden" autocomplete="on">
-        <div class="field">
-          <label for="reg-name">Nombre de usuario <span style="color:var(--text-3);font-weight:600">(así te saludaremos)</span></label>
-          <input type="text" id="reg-name" required maxlength="40" placeholder="Ej: Lenin" class="input" autocomplete="nickname">
+        <div class="field hidden" id="reg-name-field">
+          <label for="reg-name">Nombre de usuario <span style="color:var(--text-3);font-weight:600">(opcional)</span></label>
+          <input type="text" id="reg-name" maxlength="40" placeholder="Ej: Lenin" class="input" autocomplete="nickname">
         </div>
         <div class="field">
           <label for="reg-email">Correo electrónico</label>
@@ -1232,6 +1232,16 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
   </div>
 
   <!-- ================= MODAL: ACTIVAR MEMBRESÍA ================= -->
+  <div id="modal-invite" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet sm" style="text-align:center">
+      <div style="font-size:46px;line-height:1;margin:4px 0 8px">🎉</div>
+      <h3 style="margin:0 0 6px">¿Te gustó DL FINANZAS?</h3>
+      <p class="card-sub" style="margin:0 0 14px">Crea tu cuenta <b>gratis</b> en 20 segundos y empieza a controlar <b>tu propia plata</b>. Solo correo y contraseña. Sin tarjeta.</p>
+      <button type="button" class="btn btn-primary" id="btn-invite-yes" style="width:100%;font-size:16px;padding:14px">Crear mi cuenta gratis</button>
+      <button type="button" class="btn btn-ghost" id="btn-invite-no" style="width:100%;margin-top:8px">Seguir probando</button>
+    </div>
+  </div>
+
   <div id="modal-redeem" class="modal hidden" role="dialog" aria-modal="true">
     <div class="sheet sm">
       <div class="sheet-head">
@@ -1583,7 +1593,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // ================= CONTADOR DE VISITAS =================
     // Cuenta por día (stats/AAAA-MM-DD): visitas, desde anuncio, vieron "Crear cuenta",
     // intentaron registrarse, cuentas creadas y usuarios activos. Cada evento cuenta 1 vez por visita.
-    const STAT_KEYS = ['visitas', 'anuncio', 'demo', 'verCrear', 'intento', 'cuenta', 'activos'];
+    const STAT_KEYS = ['visitas', 'anuncio', 'demo', 'demoAccion', 'invitacion', 'invitacionSi', 'verCrear', 'intento', 'cuenta', 'activos'];
     const statQueue = [];
     function statDay() { const d = new Date(), o = d.getTimezoneOffset() * 60000; return new Date(d - o).toISOString().slice(0, 10); }
     function noTrack() { try { return localStorage.getItem('dl_finanzas_notrack') === '1'; } catch (e) { return false; } }
@@ -1842,11 +1852,13 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     }
 
     async function handleRegister() {
-      const name = $('#reg-name').value.trim();
-      const idNumber = '';
       const email = $('#reg-email').value.trim().toLowerCase();
+      // Registro corto: solo correo y contraseña. El nombre sale del correo y se cambia luego en la app.
+      const fromMail = (email.split('@')[0] || 'Usuario').replace(/[._\-+0-9]+/g, ' ').trim().split(' ')[0] || 'Usuario';
+      const name = $('#reg-name').value.trim() || (fromMail.charAt(0).toUpperCase() + fromMail.slice(1, 20));
+      const idNumber = '';
       const pass = $('#reg-password').value;
-      if (!name || !email) return showAuthError('Completa tu nombre de usuario y correo.');
+      if (!email) return showAuthError('Escribe tu correo electrónico.');
       if (pass.length < 6) return showAuthError('La contraseña debe tener al menos 6 caracteres.');
       if (!$('#reg-legal').checked) return showAuthError('Debes aceptar los términos y la política de privacidad.');
       track('intento');
@@ -1930,8 +1942,18 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       }));
       return out;
     }
+    // Invitación a registrarse: a los 20 s en la prueba o al agregar su primer movimiento (una vez por visita)
+    let inviteTimer = null;
+    function showInvite() {
+      if (!state.demo || TOUR) return;
+      try { if (sessionStorage.getItem('dlf_invite')) return; sessionStorage.setItem('dlf_invite', '1'); } catch (e) {}
+      if ($$('.modal').some((m) => !m.classList.contains('hidden'))) { try { sessionStorage.removeItem('dlf_invite'); } catch (e) {} inviteTimer = setTimeout(showInvite, 8000); return; }
+      track('invitacion');
+      openModal('modal-invite');
+    }
     function enterDemo(fromAd) {
       state.demo = true;
+      clearTimeout(inviteTimer); inviteTimer = setTimeout(showInvite, 20000);
       $('#demo-msg').innerHTML = fromAd
         ? '👋 <b>Así se ve DL FINANZAS</b> con datos de ejemplo. Toca y explora.'
         : '👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.';
@@ -1945,6 +1967,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       showApp();
     }
     function exitDemo(tab) {
+      clearTimeout(inviteTimer);
       state.demo = false;
       state.session = null;
       state.transactions = [];
@@ -2235,6 +2258,9 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           '<div class="vfunnel">' +
             '<div><b>' + tot.visitas + '</b><small>Abrieron la app</small><em>' + tot.anuncio + ' desde anuncios</em></div>' +
             '<div><b>' + tot.demo + '</b><small>Probaron sin cuenta</small><em>' + pct(tot.demo, tot.visitas) + ' de las visitas</em></div>' +
+            '<div><b>' + tot.demoAccion + '</b><small>Agregaron un gasto en la prueba</small><em>' + pct(tot.demoAccion, tot.demo) + ' de los que probaron</em></div>' +
+            '<div><b>' + tot.invitacion + '</b><small>Vieron la invitación</small><em>' + pct(tot.invitacion, tot.demo) + ' de los que probaron</em></div>' +
+            '<div><b>' + tot.invitacionSi + '</b><small>Tocaron "Crear mi cuenta"</small><em>' + pct(tot.invitacionSi, tot.demo) + ' de los que probaron</em></div>' +
             '<div><b>' + tot.verCrear + '</b><small>Vieron "Crear cuenta"</small><em>' + pct(tot.verCrear, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.intento + '</b><small>Tocaron "Crear cuenta"</small><em>' + pct(tot.intento, tot.visitas) + ' de las visitas</em></div>' +
             '<div><b>' + tot.cuenta + '</b><small>Cuentas creadas</small><em>' + pct(tot.cuenta, tot.visitas) + ' de las visitas</em></div>' +
@@ -2783,6 +2809,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       } else {
         state.transactions.unshift(data);
         toast(state.demo ? '¡Así de fácil! Crea tu cuenta gratis para guardar los tuyos' : 'Movimiento guardado');
+        if (state.demo) { track('demoAccion'); clearTimeout(inviteTimer); inviteTimer = setTimeout(showInvite, 3200); }
       }
       if (ymOf(date) !== state.month) state.month = ymOf(date);
       persistTx(data);
@@ -3204,7 +3231,9 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       $('#form-redeem').addEventListener('submit', withBusy($('#form-redeem'), redeemCode));
       $('#redeem-code').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
       $('#btn-code-gen').onclick = genCode;
-      $('#btn-demo-signup').onclick = () => exitDemo('register');
+      $('#btn-demo-signup').onclick = () => { track('invitacionSi'); exitDemo('register'); };
+      $('#btn-invite-yes').onclick = () => { track('invitacionSi'); exitDemo('register'); setTimeout(() => { try { $('#reg-email').focus(); } catch (e) {} }, 300); };
+      $('#btn-invite-no').onclick = () => closeModal('modal-invite');
       $('#btn-google').onclick = loginWithGoogle;
       $('#btn-forgot').onclick = forgotPassword;
       window.addEventListener('online', updateSyncStatus);
