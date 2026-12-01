@@ -44,9 +44,26 @@ service cloud.firestore {
       return (!('plan' in d) || d.plan == 'free') && !('planUntil' in d) && !('planUntilTs' in d) && !('planCode' in d) && !('planUpdatedAt' in d);
     }
 
-    // La sincronización en la nube es solo para los planes Pro y Premium
+    // La nube es para quien compró (pago único) o está en sus 30 días de prueba
     function isPaid(uid) {
-      return get(/databases/$(database)/documents/users/$(uid)).data.get('plan', 'free') in ['pro', 'premium'];
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      let c = u.get('createdAt', null);
+      return u.get('plan', 'free') in ['pro', 'premium']
+        || (c is timestamp && c + duration.value(30, 'd') > request.time);
+    }
+
+    // La fecha de creación (inicio de la prueba) no se puede inventar ni cambiar
+    function createdAtOkOnCreate() {
+      let d = request.resource.data;
+      return !('createdAt' in d) || d.createdAt == request.time;
+    }
+    function createdAtOkOnUpdate() {
+      let d = request.resource.data;
+      return ('createdAt' in resource.data && d.get('createdAt', null) == resource.data.createdAt)
+        || (!('createdAt' in resource.data) && (!('createdAt' in d) || d.createdAt == request.time))
+        // al registrarse la app puede escribir la fecha dos veces seguidas: se permite solo en los primeros 10 minutos
+        || ('createdAt' in resource.data && resource.data.createdAt is timestamp
+            && resource.data.createdAt > request.time - duration.value(10, 'm') && d.get('createdAt', null) == request.time);
     }
 
     function adminOnlyChangesPlan() {
@@ -66,8 +83,10 @@ service cloud.firestore {
       return d.diff(old).affectedKeys().hasOnly(['plan', 'planUntil', 'planUntilTs', 'planCode', 'planUpdatedAt'])
         && before.used == false && after.used == true && after.usedBy == uid
         && d.plan == before.plan
-        && d.planUntilTs is timestamp
-        && d.planUntilTs <= base + duration.value(before.months * 31, 'd');
+        && (
+          (before.months == 0 && d.get('planUntilTs', null) == null && d.get('planUntil', null) == null)
+          || (before.months > 0 && d.planUntilTs is timestamp && d.planUntilTs <= base + duration.value(before.months * 31, 'd'))
+        );
     }
 
     // Códigos de membresía: solo el administrador los crea y los lista.
@@ -104,9 +123,9 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validUser() && (newUserIsFree() || isAdmin());
+      allow create: if isOwner(uid) && validUser() && createdAtOkOnCreate() && (newUserIsFree() || isAdmin());
       allow update: if validUser() && (
-        (isOwner(uid) && (planUntouched() || isAdmin() || redeemOk(uid)))
+        (isOwner(uid) && (isAdmin() || (createdAtOkOnUpdate() && (planUntouched() || redeemOk(uid)))))
         || (isAdmin() && adminOnlyChangesPlan())
       );
 
