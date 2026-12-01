@@ -1328,8 +1328,46 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       MXN: { label: 'Peso mexicano', locale: 'es-MX', symbol: '$', decimals: 2 },
       PEN: { label: 'Sol peruano', locale: 'es-PE', symbol: 'S/', decimals: 2 },
       CLP: { label: 'Peso chileno', locale: 'es-CL', symbol: '$', decimals: 0 },
-      ARS: { label: 'Peso argentino', locale: 'es-AR', symbol: '$', decimals: 2 }
+      ARS: { label: 'Peso argentino', locale: 'es-AR', symbol: '$', decimals: 2 },
+      DOP: { label: 'Peso dominicano', locale: 'es-DO', symbol: 'RD$', decimals: 2 },
+      GTQ: { label: 'Quetzal guatemalteco', locale: 'es-GT', symbol: 'Q', decimals: 2 }
     };
+
+    // ---------- País y moneda de quien entra (por la zona horaria del celular) ----------
+    // k = factor para llevar las cifras de ejemplo (en COP) a montos normales de ese país.
+    const PAISES_TZ = [
+      [/^America\/Bogota$/, 'Colombia', 'COP', 1],
+      [/^America\/Lima$/, 'Perú', 'PEN', 0.000875],
+      [/^America\/Guayaquil$|^Pacific\/Galapagos$/, 'Ecuador', 'USD', 0.00025],
+      [/^America\/Santo_Domingo$/, 'República Dominicana', 'DOP', 0.0125],
+      [/^America\/Guatemala$/, 'Guatemala', 'GTQ', 0.001875],
+      [/^America\/(Argentina\/|Buenos_Aires|Cordoba|Mendoza)/, 'Argentina', 'ARS', 0.375],
+      [/^America\/(Mexico_City|Monterrey|Cancun|Merida|Tijuana|Chihuahua|Hermosillo|Mazatlan|Matamoros|Bahia_Banderas|Ojinaga|Ciudad_Juarez)$/, 'México', 'MXN', 0.0047],
+      [/^America\/(Santiago|Punta_Arenas)$|^Pacific\/Easter$/, 'Chile', 'CLP', 0.28],
+      [/^America\/(Panama)$/, 'Panamá', 'USD', 0.00025],
+      [/^America\/(El_Salvador)$/, 'El Salvador', 'USD', 0.00025],
+      [/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana\/.*|Kentucky\/.*|Boise)$|^Pacific\/Honolulu$/, 'Estados Unidos', 'USD', 0.0011]
+    ];
+    function detectPais() {
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      for (const [re, pais, cur, k] of PAISES_TZ) if (re.test(tz)) return { pais, cur, k };
+      return null;
+    }
+    const PAIS = detectPais();
+    // Monto "redondo" en la moneda local (ej: 3.200.000 COP -> S/ 2.800)
+    function localAmt(cop) {
+      const k = PAIS ? PAIS.k : 1;
+      const v = cop * k;
+      const step = v >= 100000 ? 1000 : v >= 10000 ? 100 : v >= 1000 ? 10 : 1;
+      return Math.max(step, Math.round(v / step) * step);
+    }
+    function localLimits() {
+      const out = {};
+      Object.keys(DEFAULT_LIMITS).forEach((c) => { out[c] = localAmt(DEFAULT_LIMITS[c]); });
+      return out;
+    }
+    function localCurrency() { return PAIS && CURRENCIES[PAIS.cur] ? PAIS.cur : 'COP'; }
 
     const CATEGORIES = {
       ingreso: ['Salario / Nómina', 'Ventas / Negocio Propio', 'Honorarios / Comisiones', 'Rentas e Inversiones'],
@@ -1771,8 +1809,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           name: profile.name || user.displayName || (user.email || '').split('@')[0],
           email: (user.email || '').toLowerCase(),
           idNumber: profile.idNumber || '',
-          limits: profile.limits || { ...DEFAULT_LIMITS },
-          currency: profile.currency || 'COP',
+          limits: profile.limits || localLimits(),
+          currency: profile.currency || localCurrency(),
           legalVersion: LEGAL_VERSION,
           legalAcceptedAt: new Date().toISOString(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1784,8 +1822,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       state.session = { name: profile.name, email: profile.email || user.email, idNumber: profile.idNumber || '', uid: user.uid };
       if (ADMIN_EMAILS.includes(String(state.session.email || '').toLowerCase())) { try { localStorage.setItem('dl_finanzas_notrack', '1'); } catch (e) {} }
       else track('activos', true);
-      state.limits = profile.limits || { ...DEFAULT_LIMITS };
-      state.currency = CURRENCIES[profile.currency] ? profile.currency : 'COP';
+      state.limits = profile.limits || localLimits();
+      state.currency = CURRENCIES[profile.currency] ? profile.currency : localCurrency();
       state.plan = profile.plan || 'free'; state.planUntil = untilOf(profile);
       state.transactions = [];
       showApp();
@@ -1868,7 +1906,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           const cred = await cloud.auth.createUserWithEmailAndPassword(email, pass);
           await cred.user.updateProfile({ displayName: name }).catch(() => {});
           await cloud.db.collection('users').doc(cred.user.uid).set({
-            name, idNumber, email, limits: { ...DEFAULT_LIMITS }, currency: 'COP',
+            name, idNumber, email, limits: localLimits(), currency: localCurrency(),
             legalVersion: LEGAL_VERSION, legalAcceptedAt: new Date().toISOString(),
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
@@ -1937,7 +1975,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       [2, 1, 0].forEach((mo) => base.forEach((b, i) => {
         if (mo === 0 && b[5] > Math.max(now.getDate(), 8)) return;
         const k = mo === 0 ? 1 : (mo === 1 ? 0.93 + i * 0.01 : 0.88 + i * 0.015);
-        const amt = b[0] === 'ingreso' && i === 0 ? b[3] : Math.round(b[3] * k / 1000) * 1000;
+        const amt = localAmt(b[0] === 'ingreso' && i === 0 ? b[3] : Math.round(b[3] * k / 1000) * 1000);
         out.push(normalizeTx({ id: 'demo' + mo + '_' + i, flow: b[0], frequency: b[1], concept: b[2], amount: amt, category: b[4], date: day(mo, b[5]) }));
       }));
       return out;
@@ -1959,8 +1997,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         : '👀 <b>Modo prueba</b> con datos de ejemplo. Tus cambios no se guardan.';
       state.session = { name: 'Invitado', email: 'Modo prueba · sin cuenta', idNumber: '', demo: true };
       state.plan = 'free'; state.planUntil = null;
-      state.limits = { ...DEFAULT_LIMITS };
-      state.currency = 'COP';
+      state.limits = localLimits();
+      state.currency = localCurrency();
       state.transactions = demoData();
       track('demo');
       $('#demo-bar').classList.remove('hidden');
@@ -2163,7 +2201,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         else { b.disabled = false; b.textContent = k === 'free' ? 'Plan Gratis' : (b.dataset.anual ? 'Quiero anual' : 'Quiero mensual'); }
       });
       $$('#modal-plans [data-intl]').forEach((b) => { const k = b.dataset.intl; b.closest('.p-intl').style.visibility = rank[k] <= rank[p] ? 'hidden' : ''; });
-      const sel = $('#pais-pago'); let pais = 'Colombia'; try { pais = localStorage.getItem('dlf-pais') || 'Colombia'; } catch (_) {}
+      const sel = $('#pais-pago'); let pais = PAIS ? PAIS.pais : 'Colombia'; try { pais = localStorage.getItem('dlf-pais') || pais; } catch (_) {}
       if (sel) { sel.value = pais; if (!sel.value) sel.value = 'Colombia'; setPais(sel.value); }
       openModal('modal-plans');
     }
