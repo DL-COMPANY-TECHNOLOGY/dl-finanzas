@@ -3214,6 +3214,7 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       const desktop = window.matchMedia('(min-width: 720px)').matches;
       return [
         { t: '👋 ¡Bienvenido' + (first ? ', ' + esc(first) : '') + ' a DL FINANZAS!', big: '💰', p: 'Te muestro en 2 minutos cómo funciona: registras lo que ganas y lo que gastas, y la app te dice cuánto te queda y en qué se va tu dinero. La guía habla y avanza sola; toca el parlante 🔊 para silenciarla.' },
+        { el: '#btn-currency', t: '💱 Primero: tu moneda', p: 'La app está en <b>' + esc((CURRENCIES[state.currency] || CURRENCIES.COP).label) + ' (' + esc(state.currency) + ')</b>' + (PAIS ? ', la de ' + esc(PAIS.pais === 'Otro país' ? 'tu país' : PAIS.pais) : '') + '. Si no es la de tu país, toca aquí y elige tu moneda: todo se muestra en ella.' },
         { el: '#card-greet', t: 'Tu asistente', p: 'Cada vez que entres te saludo según la hora del día y te doy un consejo del mes.' },
         { el: '.greet-actions', t: '1. Registra en un toque', p: 'Toca <b>💵 Ingreso</b> cuando recibas dinero, <b>🏠 Gasto fijo</b> para lo que pagas todos los meses (arriendo, servicios) o <b>🛒 Gasto variable</b> para el resto (mercado, gustos, transporte).' },
         { el: desktop ? '#btn-add-desktop' : '#btn-add-fab', t: '➕ Nuevo movimiento', p: 'También puedes registrar desde aquí. Escribe el valor, el concepto y la categoría. Si te pagan o pagas <b>cada quince días</b>, elige <b>Quincenal</b> y se cuenta doble en el mes.' },
