@@ -1832,9 +1832,15 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       state.transactions = [];
       showApp();
 
+      claimPendingPayment();
       cloud.unsubUser = userDoc().onSnapshot((d) => {
         const p = d.data() || {};
+        const before = paidPlan();
         state.plan = p.plan || 'free'; state.planUntil = untilOf(p);
+        if (before !== 'premium' && paidPlan() === 'premium' && !isAdmin() && p.planPago) {
+          closeModal('modal-plans');
+          toast('🎉 ¡Recibimos tu pago! DL FINANZAS Completa quedó activa para siempre');
+        }
         if (p.createdAt && typeof p.createdAt.toDate === 'function') state.createdAt = p.createdAt.toDate().toISOString();
         applySyncMode();
         if (p.limits) state.limits = p.limits;
@@ -2430,6 +2436,24 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         renderAdmin();
         toast(plan === 'free' ? 'Usuario pasado a Gratis' : 'Plan ' + PLAN_INFO[plan].name + ' activado');
       } catch (e) { console.warn(e); toast('No se pudo guardar. Revisa las reglas de Firestore.', 'error'); }
+    }
+
+    // ================= PAGO CON TARJETA PENDIENTE =================
+    // Si alguien pagó con tarjeta antes de crear su cuenta (o con otro correo que luego registró),
+    // el pago queda en pagosPendientes/{correo}; al entrar se activa solo.
+    async function claimPendingPayment() {
+      try {
+        if (!cloud.uid || isAdmin() || paidPlan() === 'premium') return;
+        const email = String((state.session && state.session.email) || '').toLowerCase();
+        if (!email) return;
+        const ref = cloud.db.collection('pagosPendientes').doc(email);
+        const d = await ref.get();
+        if (!d.exists || (d.data() || {}).estado !== 'pendiente') return;
+        const batch = cloud.db.batch();
+        batch.update(ref, { estado: 'usado', usedBy: cloud.uid, usedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        batch.update(userDoc(), { plan: 'premium', planUntil: null, planUntilTs: null, planPago: String(d.data().pago || ''), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await batch.commit();
+      } catch (e) { console.warn('pago pendiente', e); }
     }
 
     // ================= CÓDIGOS DE MEMBRESÍA =================
