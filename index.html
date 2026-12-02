@@ -2277,8 +2277,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     const INTL_PRICE = { pro: { mes: 'US$ 4 / mes', anual: 'US$ 42 por 14 meses' }, premium: { mes: 'US$ 7 pago único', anual: 'US$ 7 pago único' } };
     const PAY_LINKS = {
       pro: { mes: 'https://checkout.dodopayments.com/buy/pdt_0Nt0jbUEFWKeePsKH48d3?quantity=1', anual: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lJ8xuuM8SPYPewhSB?quantity=1' },
-      // Pago único US$ 7: pega aquí el enlace del producto de pago único de Dodo cuando esté creado (mientras tanto abre WhatsApp)
-      premium: { mes: '', anual: '' }
+      // Pago único US$ 7 (Dodo: DL FINANZAS Completa)
+      premium: { mes: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lJ8xuuM8SPYPewhSB?quantity=1', anual: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lJ8xuuM8SPYPewhSB?quantity=1' }
     };
     function paisPago() { const sel = $('#pais-pago'); return (sel && sel.value) || 'Colombia'; }
     function setPais(v) {
