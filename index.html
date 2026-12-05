@@ -2977,6 +2977,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
 
     function submitLimits(e) {
       e.preventDefault();
+      arrMarca('topes');
       const next = {};
       $$('#limits-fields input').forEach((inp) => {
         const v = parseAmount(inp.value);
@@ -3494,12 +3495,52 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       }
     }
 
+    // ================= ARIA: arranque guiado (primeros pasos y resumen del mes) =================
+    function arrClave(k) { return 'dl_arr_finanzas_' + k + '_' + ((state.session && (state.session.uid || state.session.email)) || 'x'); }
+    function arrMarca(k) { try { localStorage.setItem(arrClave(k), '1'); } catch (e) {} }
+    function arrTiene(k) { try { return localStorage.getItem(arrClave(k)) === '1'; } catch (e) { return false; } }
+    window.DL_ARRANQUE = function () {
+      if (state.demo || !state.session || TOUR || $('#app-screen').classList.contains('hidden')) return null;
+      const tx = state.transactions || [];
+      const n = (f) => tx.filter((t) => t.flow === f).length;
+      const diasVar = new Set(tx.filter((t) => t.flow === 'variable').map((t) => t.date)).size;
+      const nuevo = (flow) => () => { openTxModal(); setTimeout(() => { try { setFlow(flow); } catch (e) {} }, 60); };
+      const pasos = [
+        { id: 'ingreso', t: 'Anota tu ingreso del mes', hecho: n('ingreso') > 0, irTexto: 'Anotar mi ingreso', ir: nuevo('ingreso'),
+          ayuda: 'Toca *➕*, elige *Ingreso* y escribe tu salario o lo que te entra del negocio. Si te pagan por quincena, marca *Quincenal* y la app lo cuenta doble en el mes.' },
+        { id: 'fijos', t: 'Anota tus gastos fijos', hecho: n('fijo') >= 2, irTexto: 'Anotar un gasto fijo', ir: nuevo('fijo'),
+          ayuda: 'Arriendo, servicios, internet, cuotas: lo que pagas todos los meses. Anótalos una vez y el mes siguiente los copias con *un toque*.' + (n('fijo') === 1 ? '\n\nVas con *1* de 2.' : '') },
+        { id: 'variables', t: 'Anota tus gastos del día a día', hecho: n('variable') >= 3, irTexto: 'Anotar un gasto', ir: nuevo('variable'),
+          ayuda: 'Mercado, transporte, gustos, el "gasto hormiga"… Anótalo apenas lo hagas, toma *segundos*. Ahí es donde casi siempre se va la plata sin darte cuenta.' + (n('variable') && n('variable') < 3 ? '\n\nVas con *' + n('variable') + '* de 3.' : '') },
+        { id: 'topes', t: 'Ajusta tus topes de presupuesto', hecho: arrTiene('topes'), irTexto: 'Ajustar mis topes', ir: openLimits,
+          ayuda: 'Pon cuánto quieres gastar como máximo en cada categoría. El *semáforo* 🟢🟡🔴 te avisa cuando te estás acercando, para frenar a tiempo y no llegar sin plata a fin de mes.' },
+        { id: 'habito', t: 'Anota gastos 3 días distintos', hecho: diasVar >= 3, irTexto: 'Anotar el gasto de hoy', ir: nuevo('variable'),
+          ayuda: 'El truco es la constancia: anota lo de cada día. Con 3 días ya empiezas a ver *en qué se te va el dinero* en las gráficas.' + (diasVar && diasVar < 3 ? '\n\nVas con *' + diasVar + '* de 3 días.' : '') }
+      ];
+      let resumen = null;
+      if (tx.length) {
+        const ym = ymOf(todayISO()), m = monthStats(ym), l = [];
+        l.push('💵 Ingresos del mes: *' + fmt(m.income) + '*');
+        l.push('💸 Gastos del mes: *' + fmt(m.expenses) + '* (fijos ' + fmt(m.fixed) + ' · variables ' + fmt(m.variable) + ')');
+        l.push((m.balance >= 0 ? '🐷 Te quedan: *' : '⚠️ Vas en rojo: *') + fmt(m.balance) + '*' + (m.income > 0 && m.balance > 0 ? ' (ahorras el ' + Math.round(m.balance / m.income * 100) + '%)' : ''));
+        const pasados = [], cerca = [];
+        Object.keys(state.limits || {}).forEach((c) => { const lim = Number(state.limits[c]) || 0, g = m.byCat[c] || 0; if (lim > 0) { if (g > lim) pasados.push(c.split(' /')[0]); else if (g >= lim * 0.8) cerca.push(c.split(' /')[0]); } });
+        if (pasados.length) l.push('🔴 Te pasaste del tope en: *' + pasados.join(', ') + '*');
+        if (cerca.length) l.push('🟡 Cerca del tope en: *' + cerca.join(', ') + '*');
+        if (!pasados.length && !cerca.length && Object.keys(state.limits || {}).length) l.push('🟢 Vas dentro de todos tus topes. ¡Bien!');
+        const acciones = [{ t: '➕ Anotar un gasto', ir: nuevo('variable') }];
+        if (pasados.length || cerca.length) acciones.push({ t: '🚦 Ver mis topes', ir: openLimits });
+        resumen = { texto: l.join('\n'), acciones };
+      }
+      return { titulo: 'Tu dinero en orden en 5 pasos', que: 'app de finanzas', pasos, resumen };
+    };
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   })();
   </script>
 <!-- Asistente automático DL COMPANY: responde al instante los botones de WhatsApp -->
 <script>window.DL_CHAT_APP='finanzas';</script>
-<script src="https://dl-company-technology.github.io/chat/dl-chat.js?v=2" async></script>
+<script src="https://dl-company-technology.github.io/chat/dl-chat.js?v=3" async></script>
 </body>
 </html>
