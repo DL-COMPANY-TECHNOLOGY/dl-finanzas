@@ -1209,7 +1209,6 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <div id="code-list" class="code-list"></div>
       </div>
       <p class="card-sub" style="margin-bottom:10px">O activa a mano: busca al usuario que te pagó y toca <b>👑 Activar 1 año</b> (oferta) o <b>🔄 +1 mes</b> (mensualidad).</p>
-      <button type="button" class="btn btn-sm btn-ghost" id="btn-migrar" style="margin-bottom:10px">⏳ Pasar las compras «para siempre» a 1 año</button>
       <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px">
         <input type="search" id="admin-search" class="input" placeholder="Buscar por correo o nombre">
         <select id="admin-months" class="input hidden" style="width:auto"><option value="0">Para siempre</option></select>
@@ -2506,22 +2505,6 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     }
 
 
-    // Una sola vez: las compras "para siempre" pasan a 1 año desde hoy (después, $10.000 al mes)
-    async function migrarParaSiempre() {
-      const lista = admin.users.filter((u) => u.plan === 'premium' && !u.planUntil && !ADMIN_EMAILS.includes(String(u.email || '').toLowerCase()));
-      if (!lista.length) { toast('No hay compras «para siempre» por pasar'); return; }
-      if (!(await confirmDialog('¿Pasar ' + lista.length + ' compra(s) a 1 año?', 'Estos clientes compraron «para siempre». Quedarán con DL FINANZAS Completa por 12 meses desde hoy y después renuevan por $10.000 al mes. Te recomendamos avisarles por WhatsApp.', 'Pasar a 1 año'))) return;
-      const fin = new Date(); fin.setMonth(fin.getMonth() + 12);
-      let ok = 0;
-      for (const u of lista) {
-        try {
-          await cloud.db.collection('users').doc(u.uid).update({ planUntil: fin.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(fin), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-          Object.assign(u, { planUntil: fin.toISOString() }); ok++;
-        } catch (e) { console.warn(e); }
-      }
-      renderAdmin();
-      toast(ok + ' de ' + lista.length + ' compras quedaron hasta el ' + fmtDate(fin.toISOString()));
-    }
     // ================= PAGO CON TARJETA PENDIENTE =================
     // Si alguien pagó con tarjeta antes de crear su cuenta (o con otro correo que luego registró),
     // el pago queda en pagosPendientes/{correo}; al entrar se activa solo.
@@ -3459,7 +3442,6 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       $('#form-redeem').addEventListener('submit', withBusy($('#form-redeem'), redeemCode));
       $('#redeem-code').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
       $('#btn-code-gen').onclick = genCode;
-      $('#btn-migrar').onclick = migrarParaSiempre;
       $('#btn-demo-signup').onclick = () => { track('invitacionSi'); exitDemo('register'); };
       $('#btn-invite-yes').onclick = () => { track('invitacionSi'); exitDemo('register'); setTimeout(() => { try { $('#reg-email').focus(); } catch (e) {} }, 300); };
       $('#btn-invite-no').onclick = () => closeModal('modal-invite');
