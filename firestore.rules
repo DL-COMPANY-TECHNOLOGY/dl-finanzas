@@ -68,11 +68,12 @@ service cloud.firestore {
       return (!('plan' in d) || d.plan == 'free') && !('planUntil' in d) && !('planUntilTs' in d) && !('planCode' in d) && !('planUpdatedAt' in d);
     }
 
-    // La nube es para quien compró (pago único) o está en sus 30 días de prueba
+    // La nube es para quien tiene el plan vigente (con 3 días de gracia) o está en sus 30 días de prueba
     function isPaid(uid) {
       let u = get(/databases/$(database)/documents/users/$(uid)).data;
       let c = u.get('createdAt', null);
-      return u.get('plan', 'free') in ['pro', 'premium']
+      let v = u.get('planUntilTs', null);
+      return (u.get('plan', 'free') in ['pro', 'premium'] && (v == null || (v is timestamp && v + duration.value(3, 'd') > request.time)))
         || (c is timestamp && c + duration.value(30, 'd') > request.time);
     }
 
