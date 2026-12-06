@@ -20,14 +20,19 @@ service cloud.firestore {
     function botOnlyActivates() {
       let d = request.resource.data;
       return d.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'planUntilTs', 'planPago', 'planUpdatedAt'])
-        && d.plan == 'premium' && d.get('planUntil', null) == null && d.get('planUntilTs', null) == null;
+        && d.plan == 'premium' && venceOk(d);
+    }
+    // Sin vencimiento, o con vencimiento de máximo 13 meses (oferta de 1 año o mensualidad)
+    function venceOk(d) {
+      return (d.get('planUntil', null) == null && d.get('planUntilTs', null) == null)
+        || (d.planUntilTs is timestamp && d.planUntilTs <= request.time + duration.value(400, 'd'));
     }
     // El usuario activa un pago con tarjeta que quedó pendiente a su correo
     function claimOk(uid) {
       let d = request.resource.data;
       let path = /databases/$(database)/documents/pagosPendientes/$(request.auth.token.email);
       return d.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'planUntilTs', 'planPago', 'planUpdatedAt'])
-        && d.plan == 'premium' && d.get('planUntil', null) == null && d.get('planUntilTs', null) == null
+        && d.plan == 'premium' && venceOk(d)
         && get(path).data.estado == 'pendiente'
         && getAfter(path).data.estado == 'usado' && getAfter(path).data.usedBy == uid;
     }

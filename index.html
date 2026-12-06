@@ -1104,6 +1104,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <div><b id="trial-title">30 días gratis con todo</b><span class="l-sub" id="trial-sub">Usa DL FINANZAS completa durante 30 días. Luego decides.</span></div>
         <span class="l-off" id="trial-days">30 días</span>
       </div>
+      <div id="oferta-box" class="hidden"></div>
+      <div id="renov-box" class="hidden"></div>
       <label class="pais-sel" for="pais-pago">🌎 ¿Desde qué país pagas?
         <select id="pais-pago">
           <option value="Colombia">🇨🇴 Colombia (pago en pesos)</option>
@@ -1144,11 +1146,11 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       <p class="card-sub" id="plans-reason" style="margin-bottom:12px;display:none"></p>
       <div class="plans plans2">
         <div class="plan premium" data-plan="premium">
-          <span class="ribbon">Pago único · para siempre</span>
+          <span class="ribbon" id="pr-ribbon">Mensual</span>
           <h4>DL FINANZAS Completa 👑</h4>
-          <p class="p-desc">Toda la app, para siempre. Sin mensualidades.</p>
-          <p class="p-price p-cop-only">$20.000 <span class="cop">COP</span> <small>una sola vez</small></p>
-          <p class="p-price p-intl-only">US$ 7 <small>una sola vez</small></p>
+          <p class="p-desc" id="pr-desc">Toda la app, mes a mes.</p>
+          <p class="p-price p-cop-only">$20.000 <span class="cop">COP</span> <small class="pr-per">al mes</small></p>
+          <p class="p-price p-intl-only">US$ 7 <small class="pr-per">al mes</small></p>
           <ul>
             <li><b>Movimientos ilimitados</b></li>
             <li><b>Sincronización en la nube</b>: tus datos seguros y en todos tus equipos</li>
@@ -1179,7 +1181,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           <button type="button" class="btn btn-ghost btn-block" data-choose="free">Plan actual</button>
         </div>
       </div>
-      <p class="plans-note">Un solo pago: <b>$20.000 COP</b> en Colombia o <b>US$ 7</b> fuera de Colombia. Sin mensualidades ni renovación automática.<br><b>En Colombia:</b> pagas por Nequi o llave Bre-B y te enviamos tu código por WhatsApp el mismo día.<br><b>Otros países:</b> pagas con tarjeta débito o crédito en dólares en el pago seguro (los impuestos de tu país pueden sumarse al pagar). Usa el mismo correo de tu cuenta y DL FINANZAS Completa se activa sola en unos minutos, sin códigos.</p>
+      <p class="plans-note"><b>$20.000 COP</b> al mes en Colombia o <b>US$ 7</b> fuera de Colombia, sin renovación automática. 🎁 Al terminar tu prueba tienes <b>24 horas</b> para llevarte <b>el año completo al precio de 1 mes</b>; después del año sigues por $10.000 COP al mes.<br><b>En Colombia:</b> pagas por Nequi o llave Bre-B y te enviamos tu código por WhatsApp el mismo día.<br><b>Otros países:</b> pagas con tarjeta débito o crédito en dólares en el pago seguro (los impuestos de tu país pueden sumarse al pagar). Usa el mismo correo de tu cuenta y DL FINANZAS Completa se activa sola en unos minutos, sin códigos.</p>
       <a class="buyhelp" href="https://wa.me/573218641539?text=Hola%20DL%20Company%20%F0%9F%91%8B%20Vengo%20de%20la%20app%20DL%20FINANZAS.%20Tengo%20problemas%20para%20acceder%20a%20un%20plan%20o%20para%20comprarlo." target="_blank" rel="noopener" style="margin:12px auto 0">
         <span class="bh-ic"><svg viewBox="0 0 32 32" fill="currentColor" width="20" height="20"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.3Z"/></svg></span>
         <span><b>¿Problemas para comprar o activar tu plan?</b>Escribe directamente a soporte por WhatsApp</span>
@@ -1200,13 +1202,14 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         <p class="card-sub" style="margin:0 0 10px">Cuando el cliente te pague, genera un código y envíaselo por WhatsApp. Él lo escribe en <b>Menú → Activar membresía</b> y su plan se activa solo.</p>
         <div class="code-form">
           <select id="code-plan" class="input"><option value="premium">DL FINANZAS Completa</option></select>
-          <select id="code-months" class="input"><option value="0" selected>Pago único · para siempre</option><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option><option value="14">Anual · 14 meses</option></select>
+          <select id="code-months" class="input"><option value="12" selected>🎁 Oferta: 1 año (pagó $20.000)</option><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option></select>
           <button type="button" class="btn btn-primary" id="btn-code-gen">Generar código</button>
         </div>
         <div id="code-result" class="code-result hidden"></div>
         <div id="code-list" class="code-list"></div>
       </div>
-      <p class="card-sub" style="margin-bottom:10px">O activa a mano: busca al usuario que te pagó y toca <b>👑 Activar para siempre</b>.</p>
+      <p class="card-sub" style="margin-bottom:10px">O activa a mano: busca al usuario que te pagó y toca <b>👑 Activar 1 año</b> (oferta) o <b>🔄 +1 mes</b> (mensualidad).</p>
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-migrar" style="margin-bottom:10px">⏳ Pasar las compras «para siempre» a 1 año</button>
       <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px">
         <input type="search" id="admin-search" class="input" placeholder="Buscar por correo o nombre">
         <select id="admin-months" class="input hidden" style="width:auto"><option value="0">Para siempre</option></select>
@@ -1827,7 +1830,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       else track('activos', true);
       state.limits = profile.limits || localLimits();
       state.currency = CURRENCIES[profile.currency] ? profile.currency : localCurrency();
-      state.plan = profile.plan || 'free'; state.planUntil = untilOf(profile);
+      state.plan = profile.plan || 'free'; state.planUntil = untilOf(profile); state.planAnual = esAnual(profile);
       state.createdAt = tsIso(profile.createdAt) || new Date().toISOString();
       state.transactions = [];
       showApp();
@@ -1836,10 +1839,10 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       cloud.unsubUser = userDoc().onSnapshot((d) => {
         const p = d.data() || {};
         const before = paidPlan();
-        state.plan = p.plan || 'free'; state.planUntil = untilOf(p);
+        state.plan = p.plan || 'free'; state.planUntil = untilOf(p); state.planAnual = esAnual(p);
         if (before !== 'premium' && paidPlan() === 'premium' && !isAdmin() && p.planPago) {
           closeModal('modal-plans');
-          toast('🎉 ¡Recibimos tu pago! DL FINANZAS Completa quedó activa para siempre');
+          toast('🎉 ¡Recibimos tu pago! DL FINANZAS Completa quedó activa' + (state.planUntil ? ' hasta el ' + fmtDate(state.planUntil) : ''));
         }
         if (p.createdAt && typeof p.createdAt.toDate === 'function') state.createdAt = p.createdAt.toDate().toISOString();
         applySyncMode();
@@ -2071,8 +2074,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) {}
       if ($$('.modal').some((m) => !m.classList.contains('hidden'))) return;
       openPlans(end
-        ? 'Tu prueba de 30 días terminó. Ahora tienes 10 movimientos al mes y tus datos quedan solo en este celular. Quédate con todo para siempre por un pago único.'
-        : 'Te ' + (trialDaysLeft() === 1 ? 'queda 1 día' : 'quedan ' + trialDaysLeft() + ' días') + ' de prueba completa. Quédate con todo para siempre por un pago único.');
+        ? 'Tu prueba de 30 días terminó. 🎁 Solo por 24 horas: llévate DL FINANZAS Completa por un año al precio de un mes.'
+        : 'Te ' + (trialDaysLeft() === 1 ? 'queda 1 día' : 'quedan ' + trialDaysLeft() + ' días') + ' de prueba completa. Cuando termine tendrás 24 horas para llevarte el año completo al precio de 1 mes.');
     }
     function ymd(d) { const o = d.getTimezoneOffset() * 60000; return new Date(d - o).toISOString().slice(0, 10); }
 
@@ -2169,7 +2172,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     const PLAN_INFO = {
       free: { name: 'Gratis', price: '$0 COP' },
       pro: { name: 'Pro', price: '' },
-      premium: { name: 'Completa', price: '$20.000 COP pago único' },
+      premium: { name: 'Completa', price: '$20.000 COP al mes' },
       trial: { name: 'Prueba', price: '' }
     };
     // Prueba de 30 días con todo, contada desde que se creó la cuenta
@@ -2209,7 +2212,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       badge.textContent = inTrial() ? '🎁 Prueba completa' : (p === 'premium' ? '👑 DL FINANZAS ' : 'Plan ') + PLAN_INFO[p].name;
       const used = state.transactions.filter((t) => ymOf(t.date) === ymOf(todayISO())).length;
       const lim = PLAN_TX_LIMIT[p];
-      $('#menu-plan-info').textContent = isAdmin() ? 'Administrador' : inTrial() ? 'Te quedan ' + trialDaysLeft() + (trialDaysLeft() === 1 ? ' día' : ' días') + ' de prueba' : p === 'free' ? used + '/' + lim + ' este mes' : (state.planUntil ? 'Vence ' + fmtDate(state.planUntil) : 'Para siempre ✓');
+      $('#menu-plan-info').textContent = isAdmin() ? 'Administrador' : inTrial() ? 'Te quedan ' + trialDaysLeft() + (trialDaysLeft() === 1 ? ' día' : ' días') + ' de prueba' : p === 'free' ? used + '/' + lim + ' este mes' : (state.planUntil ? 'Vence ' + fmtDate(state.planUntil) : 'Activa ✓');
       $('#btn-plans-text').textContent = p === 'premium' && !inTrial() ? 'Ver planes' : 'Comprar DL FINANZAS';
       $('#btn-admin').classList.toggle('hidden', !isAdmin() || !cloud.uid);
       $('#btn-redeem').classList.toggle('hidden', isAdmin() || !(cloud.uid || state.demo));
@@ -2218,8 +2221,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       $('#greet-usage').classList.toggle('hidden', !limited);
       $('#greet-up').classList.toggle('hidden', p === 'premium' && !inTrial());
       $('#greet-up').textContent = inTrial()
-        ? '🎁 Prueba completa: te ' + (trialDaysLeft() === 1 ? 'queda 1 día' : 'quedan ' + trialDaysLeft() + ' días') + ' · Quédatela para siempre ›'
-        : '👑 Desbloquea todo para siempre con un pago único ›';
+        ? '🎁 Prueba completa: te ' + (trialDaysLeft() === 1 ? 'queda 1 día' : 'quedan ' + trialDaysLeft() + ' días') + ' · Ver planes ›'
+        : enOferta() ? '🎁 Oferta: el año completo al precio de 1 mes · ' + restaOferta().split(':')[0] + ' h ›' : '👑 Desbloquea todo con DL FINANZAS Completa ›';
       if (limited) {
         $('#greet-usage-label').textContent = 'Plan ' + PLAN_INFO[p].name + ' · movimientos de este mes';
         $('#greet-usage-num').textContent = Math.min(used, lim) + '/' + lim;
@@ -2244,7 +2247,59 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       openPlans('El soporte directo por WhatsApp es de la versión completa.');
     }, true);
 
+
+    // ================= OFERTA DE 24 HORAS: paga 1 mes y te damos el año =====
+    // Empieza cuando termina la prueba de 30 días (la primera vez que ve los planes después).
+    // Durante 24 horas: Completa por 12 meses a $20.000 (US$ 7). Después del año sigue a mitad de precio.
+    // Sin la oferta: $20.000 al mes (US$ 7).
+    const OFERTA = { MS: 24 * 3600e3, KEY: 'dlf_oferta_ini', RENUEVA: 10000, RENUEVA_USD: 3 };
+    function ofertaInicio() { try { return +localStorage.getItem(OFERTA.KEY) || 0; } catch (_) { return 0; } }
+    function iniciarOferta() {
+      if (isAdmin() || state.demo || inTrial() || paidPlan() === 'premium' || state.planUntil || ofertaInicio()) return;
+      try { localStorage.setItem(OFERTA.KEY, String(Date.now())); } catch (_) {}
+    }
+    const ofertaFin = () => ofertaInicio() ? ofertaInicio() + OFERTA.MS : 0;
+    const enOferta = () => !isAdmin() && paidPlan() !== 'premium' && !state.planUntil && ofertaFin() > Date.now();
+    function restaOferta() { const ms = Math.max(0, ofertaFin() - Date.now()), h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 6e4), x = Math.floor(ms % 6e4 / 1e3); return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+    const horaFinOferta = () => new Date(ofertaFin()).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    const esCO = () => paisPago() === 'Colombia';
+    const precioRenueva = () => state.planAnual ? (esCO() ? '$' + OFERTA.RENUEVA.toLocaleString('es-CO') + ' COP al mes' : 'US$ ' + OFERTA.RENUEVA_USD + ' al mes') : (esCO() ? '$20.000 COP al mes' : 'US$ 7 al mes');
+    let relojOferta = 0;
+    function pintarOferta() {
+      const box = $('#oferta-box'), rb = $('#renov-box');
+      clearInterval(relojOferta);
+      if (enOferta()) {
+        box.innerHTML = '<div style="margin:0 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;text-align:center;box-shadow:0 8px 24px rgba(239,68,68,.3)">' +
+          '<div style="font-size:12px;font-weight:900;letter-spacing:1.5px">🎁 OFERTA SOLO POR HOY</div>' +
+          '<div style="font-size:19px;font-weight:900;margin:4px 0">Paga 1 mes y te damos el AÑO completo</div>' +
+          '<div style="font-size:13px;opacity:.95">DL FINANZAS Completa por 12 meses a $20.000 COP (US$ 7). Después sigues a mitad de precio: $10.000 al mes.</div>' +
+          '<div style="margin-top:8px;font-size:12px;font-weight:800">Se acaba en</div><div id="ofReloj" style="font-size:28px;font-weight:900;font-variant-numeric:tabular-nums">' + restaOferta() + '</div></div>';
+        box.classList.remove('hidden');
+        relojOferta = setInterval(() => {
+          const el = $('#ofReloj');
+          if (!el || $('#modal-plans').classList.contains('hidden')) { clearInterval(relojOferta); return; }
+          if (!enOferta()) { clearInterval(relojOferta); openPlans(); return; }
+          el.textContent = restaOferta();
+        }, 1000);
+      } else box.classList.add('hidden');
+      // Renovación: le quedan 5 días o menos, o ya venció
+      const until = state.planUntil ? new Date(state.planUntil).getTime() : 0;
+      const dias = until ? Math.ceil((until - Date.now()) / 864e5) : null;
+      if (until && !isAdmin() && dias <= 5) {
+        const s = state.session || {};
+        const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Quiero renovar DL FINANZAS Completa (' + precioRenueva() + ').\n\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
+        rb.innerHTML = '<div class="launch" style="border-color:rgba(239,68,68,.5)"><span style="font-size:26px">' + (dias <= 0 ? '⚠️' : '⏳') + '</span><div><b>' + (dias <= 0 ? 'Tu plan venció el ' + fmtDate(state.planUntil) : 'Tu plan vence ' + (dias === 1 ? 'mañana' : 'en ' + dias + ' días')) + '</b><span class="l-sub">Renuévalo y sigues con todos tus datos en la nube.</span></div></div>' +
+          '<a class="btn btn-gold btn-block" style="margin:-4px 0 14px;text-align:center" target="_blank" rel="noopener" href="https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg) + '">🔄 Renovar · ' + precioRenueva() + '</a>';
+        rb.classList.remove('hidden');
+      } else rb.classList.add('hidden');
+      // Textos de la tarjeta de Completa
+      const of = enOferta();
+      $('#pr-ribbon').textContent = of ? '🎁 Oferta: 1 año por 1 mes' : 'Mensual';
+      $('#pr-desc').textContent = of ? 'Toda la app por 12 meses al precio de 1. Después, mitad de precio.' : 'Toda la app, mes a mes. Sin renovación automática.';
+      $$('#modal-plans .pr-per').forEach((el) => { el.textContent = of ? 'por 1 año 🎁' : 'al mes'; });
+    }
     function openPlans(reason) {
+      iniciarOferta();
       $('#menu').classList.add('hidden');
       fxLoad(() => { if (!$('#modal-plans').classList.contains('hidden')) openPlans(reason); });
       const fxn = $('#plans-fx'); if (fxn) fxn.innerHTML = '💱 Dólar del día: 1 USD = $' + Math.round(FX.rate).toLocaleString('es-CO') + ' COP' + (FX.fecha ? ' (' + FX.fecha + ')' : '') + ' · Tasa: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>';
@@ -2260,19 +2315,21 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         tb.classList.remove('hidden');
         const d = trialDaysLeft();
         $('#trial-title').textContent = inTrial() ? 'Estás usando la prueba completa' : trialEnded() ? 'Tu prueba de 30 días terminó' : '30 días gratis con todo';
-        $('#trial-sub').textContent = inTrial() ? 'Al terminar pasas a Gratis (10 movimientos al mes). Quédate con todo por un pago único.'
-          : trialEnded() ? 'Quedaste en Gratis: 10 movimientos al mes y tus datos solo en este celular. Recupera todo con un pago único.'
+        $('#trial-sub').textContent = inTrial() ? 'Al terminar pasas a Gratis (10 movimientos al mes) y tendrás 24 horas para llevarte el año completo al precio de 1 mes.'
+          : trialEnded() ? 'Quedaste en Gratis: 10 movimientos al mes y tus datos solo en este celular. Recupera todo con DL FINANZAS Completa.'
           : 'Usa DL FINANZAS completa durante 30 días. Luego decides.';
         $('#trial-days').textContent = inTrial() ? (d === 1 ? '1 día' : d + ' días') : trialEnded() ? 'Terminó' : '30 días';
       }
       $$('#modal-plans [data-choose]').forEach((b) => {
         const k = b.dataset.choose;
         if (k === 'free') { b.textContent = p === 'free' && !inTrial() ? 'Tu plan actual' : 'Incluido'; b.disabled = true; }
-        else { b.disabled = owned; b.textContent = owned ? '✓ Ya la tienes para siempre' : 'Comprar por $20.000'; }
+        else { b.disabled = owned; b.textContent = owned ? (state.planUntil ? '✓ Activa hasta el ' + fmtDate(state.planUntil) : '✓ Ya la tienes') : enOferta() ? '🎁 Quiero el año por $20.000' : 'Comprar 1 mes por $20.000'; }
       });
+      $$('#modal-plans [data-intl]').forEach((b) => { b.textContent = enOferta() ? '🎁 1 año por US$ 7 con tarjeta' : 'Pagar 1 mes · US$ 7 con tarjeta'; });
       $$('#modal-plans [data-intl]').forEach((b) => { b.closest('.p-intl').style.visibility = owned ? 'hidden' : ''; });
       const sel = $('#pais-pago'); let pais = PAIS ? PAIS.pais : 'Colombia'; try { pais = localStorage.getItem('dlf-pais') || pais; } catch (_) {}
       if (sel) { sel.value = pais; if (!sel.value) sel.value = 'Colombia'; setPais(sel.value); }
+      pintarOferta();
       openModal('modal-plans');
     }
 
@@ -2280,7 +2337,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
     // ---------- Pago internacional (tarjeta, en USD) ----------
     // Pega aquí los enlaces de pago de la pasarela cuando estén creados.
     // Si un enlace está vacío, el botón abre WhatsApp para coordinar el pago.
-    const INTL_PRICE = { pro: { mes: 'US$ 4 / mes', anual: 'US$ 42 por 14 meses' }, premium: { mes: 'US$ 7 pago único', anual: 'US$ 7 pago único' } };
+    const INTL_PRICE = { pro: { mes: 'US$ 4 / mes', anual: 'US$ 42 por 14 meses' }, premium: { mes: 'US$ 7', anual: 'US$ 7' } };
     const PAY_LINKS = {
       pro: { mes: 'https://checkout.dodopayments.com/buy/pdt_0Nt0jbUEFWKeePsKH48d3?quantity=1', anual: 'https://checkout.dodopayments.com/buy/pdt_0Nt0lJ8xuuM8SPYPewhSB?quantity=1' },
       // Pago único US$ 7 (Dodo: DL FINANZAS Completa)
@@ -2297,18 +2354,18 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       const t = anual ? 'anual' : 'mes';
       const link = PAY_LINKS[k] && PAY_LINKS[k][t];
       if (link) {
-        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) + '&' : '') + 'metadata_pais=' + encodeURIComponent(paisPago()) + '&metadata_plan=' + encodeURIComponent(k + '_' + t) + '&redirect_url=' + encodeURIComponent('https://dl-company-technology.github.io/dl-finanzas/');
+        const url = link + (link.includes('?') ? '&' : '?') + (s.email ? 'email=' + encodeURIComponent(s.email) + '&' : '') + 'metadata_pais=' + encodeURIComponent(paisPago()) + '&metadata_plan=' + encodeURIComponent(k + '_' + t) + '&metadata_oferta=' + (enOferta() ? '1' : '0') + '&redirect_url=' + encodeURIComponent('https://dl-company-technology.github.io/dl-finanzas/');
         window.open(url, '_blank', 'noopener');
         return;
       }
-      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Estoy en ' + paisPago().toUpperCase() + ' y quiero comprar DL FINANZAS COMPLETA con tarjeta: ' + INTL_PRICE[k][t] + ' (para siempre).\n\nMi país: ' + paisPago() + '\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
+      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Estoy en ' + paisPago().toUpperCase() + ' y quiero comprar DL FINANZAS COMPLETA con tarjeta: ' + INTL_PRICE[k][t] + (enOferta() ? ' (oferta: 1 año, válida hasta el ' + horaFinOferta() + ').' : ' (1 mes).') + '\n\nMi país: ' + paisPago() + '\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
       window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     }
 
     function choosePlan(k) {
       if (k === 'free') return;
       const s = state.session || {};
-      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. Quiero comprar DL FINANZAS COMPLETA con pago único de $20.000 COP (para siempre).\n\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
+      const msg = 'Hola DL Company 👋 Vengo de la app DL FINANZAS. ' + (enOferta() ? 'Quiero la OFERTA de hoy: DL FINANZAS COMPLETA por 1 año a $20.000 COP (válida hasta el ' + horaFinOferta() + ').' : 'Quiero comprar DL FINANZAS COMPLETA por 1 mes ($20.000 COP).') + '\n\nMi nombre: ' + (s.name || '') + '\nMi correo en la app: ' + (s.email || '');
       window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     }
 
@@ -2388,6 +2445,11 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       if (typeof t.toDate === 'function') return t.toDate().toISOString();
       const d = new Date(t); return isNaN(d) ? null : d.toISOString();
     }
+    // ¿Su plan fue de un año (oferta)? Así su renovación es a mitad de precio
+    function esAnual(p) {
+      const u = untilOf(p), d = tsIso(p && p.planUpdatedAt);
+      return !!u && !!d && new Date(u) - new Date(d) > 200 * 864e5;
+    }
     function untilOf(p) {
       if (!p) return null;
       const ts = p.planUntilTs;
@@ -2416,7 +2478,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
           (p !== 'free' && u.planUntil ? '<div class="a-until">Vence ' + esc(fmtDate(u.planUntil)) + '</div>' : (u.plan && u.plan !== 'free' && p === 'free' ? '<div class="a-until" style="color:var(--danger)">Plan vencido</div>' : '')) +
           '</div><span class="plan-badge ' + p + '">' + PLAN_INFO[p].name + '</span></div>' +
           '<div class="a-btns"><button type="button" class="btn btn-sm btn-ghost" data-set="free" data-uid="' + esc(u.uid) + '">Gratis</button>' +
-          '<button type="button" class="btn btn-sm btn-gold" data-set="premium" data-uid="' + esc(u.uid) + '">👑 Activar para siempre</button></div></div>';
+          '<button type="button" class="btn btn-sm btn-ghost" data-set="mes" data-uid="' + esc(u.uid) + '">🔄 +1 mes</button>' +
+          '<button type="button" class="btn btn-sm btn-gold" data-set="premium" data-uid="' + esc(u.uid) + '">👑 Activar 1 año</button></div></div>';
       }).join('') : '<p class="card-sub">No hay usuarios con ese nombre o correo.</p>';
     }
     async function adminSetPlan(uidv, plan) {
@@ -2427,17 +2490,38 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         if (!(await confirmDialog('¿Pasar a Gratis?', (u.name || u.email) + ' perderá los beneficios de su plan.', 'Pasar a Gratis', true))) return;
         data = { plan: 'free', planUntil: null, planUntilTs: null };
       } else {
-        if (!(await confirmDialog('¿Activar DL FINANZAS Completa?', (u.name || u.email) + ' tendrá toda la app para siempre (pago único).', 'Activar'))) return;
-        data = { plan: 'premium', planUntil: null, planUntilTs: null };
+        // Oferta (1 año) o mensualidad (+1 mes): se suma a lo que le quede vigente
+        const meses = plan === 'mes' ? 1 : 12;
+        const vig = u.plan === 'premium' && u.planUntil && new Date(u.planUntil) > new Date() ? new Date(u.planUntil) : new Date();
+        vig.setMonth(vig.getMonth() + meses);
+        if (!(await confirmDialog(meses === 1 ? '¿Sumar 1 mes?' : '¿Activar 1 año de DL FINANZAS Completa?', (u.name || u.email) + ' tendrá DL FINANZAS Completa hasta el ' + fmtDate(vig.toISOString()) + '.', 'Activar'))) return;
+        data = { plan: 'premium', planUntil: vig.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(vig) };
       }
       try {
         await cloud.db.collection('users').doc(uidv).update({ ...data, planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        Object.assign(u, data, { planUntilTs: undefined });
+        Object.assign(u, data, { planUntilTs: undefined }); if (data.planUntilTs) u.planUpdatedAt = new Date();
         renderAdmin();
-        toast(plan === 'free' ? 'Usuario pasado a Gratis' : 'Plan ' + PLAN_INFO[plan].name + ' activado');
+        toast(plan === 'free' ? 'Usuario pasado a Gratis' : 'Activo hasta el ' + fmtDate(data.planUntil));
       } catch (e) { console.warn(e); toast('No se pudo guardar. Revisa las reglas de Firestore.', 'error'); }
     }
 
+
+    // Una sola vez: las compras "para siempre" pasan a 1 año desde hoy (después, $10.000 al mes)
+    async function migrarParaSiempre() {
+      const lista = admin.users.filter((u) => u.plan === 'premium' && !u.planUntil && !ADMIN_EMAILS.includes(String(u.email || '').toLowerCase()));
+      if (!lista.length) { toast('No hay compras «para siempre» por pasar'); return; }
+      if (!(await confirmDialog('¿Pasar ' + lista.length + ' compra(s) a 1 año?', 'Estos clientes compraron «para siempre». Quedarán con DL FINANZAS Completa por 12 meses desde hoy y después renuevan por $10.000 al mes. Te recomendamos avisarles por WhatsApp.', 'Pasar a 1 año'))) return;
+      const fin = new Date(); fin.setMonth(fin.getMonth() + 12);
+      let ok = 0;
+      for (const u of lista) {
+        try {
+          await cloud.db.collection('users').doc(u.uid).update({ planUntil: fin.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(fin), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          Object.assign(u, { planUntil: fin.toISOString() }); ok++;
+        } catch (e) { console.warn(e); }
+      }
+      renderAdmin();
+      toast(ok + ' de ' + lista.length + ' compras quedaron hasta el ' + fmtDate(fin.toISOString()));
+    }
     // ================= PAGO CON TARJETA PENDIENTE =================
     // Si alguien pagó con tarjeta antes de crear su cuenta (o con otro correo que luego registró),
     // el pago queda en pagosPendientes/{correo}; al entrar se activa solo.
@@ -2451,8 +2535,18 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         if (!d.exists || (d.data() || {}).estado !== 'pendiente') return;
         const batch = cloud.db.batch();
         batch.update(ref, { estado: 'usado', usedBy: cloud.uid, usedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        batch.update(userDoc(), { plan: 'premium', planUntil: null, planUntilTs: null, planPago: String(d.data().pago || ''), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await batch.commit();
+        const meses = Number(d.data().meses) || 0, fin = new Date(); fin.setMonth(fin.getMonth() + meses);
+        const hasta = meses ? { planUntil: fin.toISOString(), planUntilTs: firebase.firestore.Timestamp.fromDate(fin) } : { planUntil: null, planUntilTs: null };
+        batch.update(userDoc(), { plan: 'premium', ...hasta, planPago: String(d.data().pago || ''), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        try { await batch.commit(); }
+        catch (e) {
+          // Si las reglas aún no aceptan fecha de vencimiento, se activa como antes
+          if (!meses) throw e;
+          const b2 = cloud.db.batch();
+          b2.update(ref, { estado: 'usado', usedBy: cloud.uid, usedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          b2.update(userDoc(), { plan: 'premium', planUntil: null, planUntilTs: null, planPago: String(d.data().pago || ''), planUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          await b2.commit();
+        }
       } catch (e) { console.warn('pago pendiente', e); }
     }
 
@@ -2467,12 +2561,12 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       const c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       return c.length > 5 ? c.slice(0, 5) + '-' + c.slice(5, 11) : c;
     }
-    const monthsTxt = (m) => !m ? 'para siempre' : m === 14 ? '14 meses (anual)' : m + (m === 1 ? ' mes' : ' meses');
+    const monthsTxt = (m) => !m ? 'para siempre' : m === 14 ? '14 meses (anual)' : m === 12 ? '1 año (oferta)' : m + (m === 1 ? ' mes' : ' meses');
     function codeMessage(code, plan, months) {
       return '¡Listo! ✅ Recibí tu pago, muchas gracias 🙌\n\n' +
         'Tu *DL FINANZAS COMPLETA* ya está lista 🎉 Este es tu código de activación:\n\n' +
         '*' + code + '*\n\n' +
-        '👉 Abre la app, toca el menú (⋮) → *Activar membresía*, escribe el código y listo. ' + (months ? 'Queda activa por ' + monthsTxt(months) + '.' : 'Queda activa *para siempre*, sin mensualidades.') + '\n\n' +
+        '👉 Abre la app, toca el menú (⋮) → *Activar membresía*, escribe el código y listo. ' + (months >= 12 ? 'Queda activa por *12 meses* 🎁. Después sigues por solo *$10.000 al mes* (mitad de precio).' : months ? 'Queda activa por ' + monthsTxt(months) + '.' : 'Queda activa *para siempre*, sin mensualidades.') + '\n\n' +
         'Ya puedes:\n♾️ Registrar movimientos ilimitados\n☁️ Guardar tus datos en la nube y verlos en cualquier celular\n📊 Exportar tus movimientos a Excel\n💾 Hacer respaldos de tu información\n📈 Ver la tendencia de 6 meses\n💬 Soporte por WhatsApp\n' +
         '\nSi no ves el cambio, cierra y vuelve a abrir la app.\n\nGracias por confiar en nosotros 💚\n*DL COMPANY -TECHNOLOGY-*';
     }
@@ -2536,7 +2630,8 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
       state.plan = c.plan; state.planUntil = forever ? null : base.toISOString();
       closeModal('modal-redeem');
       render();
-      toast(forever ? '🎉 ¡DL FINANZAS Completa activada para siempre!' : '🎉 ¡Plan activado hasta el ' + fmtDate(base.toISOString()) + '!');
+      state.planAnual = !forever && months >= 12 ? true : state.planAnual;
+      toast(forever ? '🎉 ¡DL FINANZAS Completa activada!' : '🎉 ¡Plan activado hasta el ' + fmtDate(base.toISOString()) + '!');
     }
 
     // ================= PERFIL =================
@@ -2922,7 +3017,7 @@ footer.dlf .dlf-copy{font-size:10.5px;letter-spacing:1.2px;text-transform:upperc
         const p = currentPlan(), lim = PLAN_TX_LIMIT[p];
         if (used >= lim) {
           closeModal('modal-tx');
-          openPlans('Llegaste a los ' + lim + ' movimientos del plan Gratis en este mes. Desbloquea movimientos ilimitados para siempre con un pago único.');
+          openPlans('Llegaste a los ' + lim + ' movimientos del plan Gratis en este mes. Desbloquea movimientos ilimitados con DL FINANZAS Completa.');
           return;
         }
       }
@@ -3215,7 +3310,7 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
     const isVisible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
 
     const FEAT_PLAN = { cloud: 'premium', excel: 'premium', backup: 'premium', trend: 'premium', recurring: 'premium', unlimited: 'premium', support: 'premium' };
-    const lockTxt = (f) => planAllows(f) ? '' : '<span class="tlock">🔒 Versión completa (pago único)</span>';
+    const lockTxt = (f) => planAllows(f) ? '' : '<span class="tlock">🔒 DL FINANZAS Completa</span>';
     const tachado = (v) => '<s style="font-size:15px;color:var(--text-3);margin-right:6px;font-weight:700">' + v + '</s>';
 
     function planesSteps() {
@@ -3223,13 +3318,13 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       const used = state.transactions.filter((t) => ymOf(t.date) === ymOf(todayISO())).length;
       const trial = inTrial(), d = trialDaysLeft();
       const estado = trial ? 'estás en la <b>prueba completa</b>: te ' + (d === 1 ? 'queda <b>1 día</b>' : 'quedan <b>' + d + ' días</b>') + ' con todo desbloqueado'
-        : p === 'premium' ? 'tienes <b>DL FINANZAS Completa</b> para siempre'
+        : p === 'premium' ? 'tienes <b>DL FINANZAS Completa</b>' + (state.planUntil ? ' hasta el <b>' + fmtDate(state.planUntil) + '</b>' : '')
         : 'estás en el plan <b>Gratis</b>: llevas <b>' + Math.min(used, PLAN_TX_LIMIT.free) + ' de ' + PLAN_TX_LIMIT.free + '</b> movimientos este mes';
       return [
         { el: p === 'premium' ? '#card-greet' : '#greet-usage', t: '⭐ Tu plan', p: 'Lo último y muy importante: ' + estado + '.' },
         { t: '30 días gratis con todo', big: '🎁', p: 'Al crear tu cuenta usas <b>DL FINANZAS completa durante 30 días</b>: movimientos ilimitados, nube, Excel, respaldos y tendencia. Sin tarjeta.' },
         { t: 'Después: Gratis', big: '🆓', price: '$0', p: 'Si no compras, sigues usando la app gratis:', lista: ['✅ Hasta <b>10 movimientos</b> al mes', '✅ Resumen, balance y tasa de ahorro', '✅ Gráfica por categorías y topes', '✅ Datos guardados en este celular', '🔒 Sin nube, Excel, respaldos ni tendencia'] },
-        { t: 'DL FINANZAS Completa', big: '👑', price: '$20.000 COP<small style="display:block;font-size:12px;color:var(--text-3);font-weight:700">US$ 7 fuera de Colombia</small>', p: '<b>Un solo pago, para siempre</b>. Sin mensualidades:', lista: ['✅ Movimientos <b>ilimitados</b>', '✅ ☁️ <b>Nube</b> en todos tus equipos', '✅ 📊 Excel y respaldos', '✅ 📈 Tendencia de 6 meses', '✅ 💬 Soporte por WhatsApp'] },
+        { t: 'DL FINANZAS Completa', big: '👑', price: '$20.000 COP<small style="display:block;font-size:12px;color:var(--text-3);font-weight:700">US$ 7 fuera de Colombia</small>', p: '<b>$20.000 al mes</b>. 🎁 Al terminar la prueba tienes 24 horas para llevarte <b>el año completo al precio de 1 mes</b>:', lista: ['✅ Movimientos <b>ilimitados</b>', '✅ ☁️ <b>Nube</b> en todos tus equipos', '✅ 📊 Excel y respaldos', '✅ 📈 Tendencia de 6 meses', '✅ 💬 Soporte por WhatsApp'] },
         { t: '¿Cómo la compro?', big: '🛒', p: 'Toca <b>Comprar DL FINANZAS</b> en el menú. En Colombia pagas por <b>Nequi o llave Bre-B</b> y te enviamos tu <b>código</b> por WhatsApp; escribes el código en <b>Activar membresía</b> y listo. Fuera de Colombia pagas con <b>tarjeta</b> y se activa sola, sin códigos.' }
       ];
     }
@@ -3364,6 +3459,7 @@ document.addEventListener("pointerdown",()=>{if(!VOZ.bloq||!TOUR)return;VOZ.bloq
       $('#form-redeem').addEventListener('submit', withBusy($('#form-redeem'), redeemCode));
       $('#redeem-code').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
       $('#btn-code-gen').onclick = genCode;
+      $('#btn-migrar').onclick = migrarParaSiempre;
       $('#btn-demo-signup').onclick = () => { track('invitacionSi'); exitDemo('register'); };
       $('#btn-invite-yes').onclick = () => { track('invitacionSi'); exitDemo('register'); setTimeout(() => { try { $('#reg-email').focus(); } catch (e) {} }, 300); };
       $('#btn-invite-no').onclick = () => closeModal('modal-invite');
